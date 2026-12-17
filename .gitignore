@@ -41,6 +41,10 @@ local.db-wal
 local.db-shm
 /storage/
 .taste-skill/
+.open-next/
+.wrangler/
+.dev.vars
+!.dev.vars.example
 
 # vercel
 .vercel

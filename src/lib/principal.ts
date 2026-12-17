@@ -1,6 +1,6 @@
 import { eq } from "drizzle-orm";
 import { headers } from "next/headers";
-import { auth } from "./auth";
+import { getAuth } from "./auth";
 import { db } from "./db";
 import {
   branchAssignments,
@@ -107,7 +107,7 @@ export function branchAllowed(p: Principal, branchId: string | null | undefined)
 }
 
 export async function getPrincipal(): Promise<Principal | null> {
-  const session = await auth.api.getSession({ headers: await headers() });
+  const session = await getAuth().api.getSession({ headers: await headers() });
   if (!session?.user) return null;
   const userId = session.user.id;
 

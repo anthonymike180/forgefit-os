@@ -63,3 +63,15 @@ The staff Overview and Member Portal use the redesigned framed-sheet UI (sidebar
 | `npm run lint` | ESLint |
 
 See `docs/DEVELOPMENT_ROADMAP.md` for the phased plan (Cloudflare/OpenNext + GitHub are optional Phase 11, owner-gated) and `docs/TECHNICAL_RISKS.md` for verified platform facts.
+
+## Cloudflare deployment (live demo)
+
+Deployed on Cloudflare Workers via the OpenNext adapter with a D1 database:
+
+- **Live URL:** https://forgefit-os.forgefit-os.workers.dev
+- **Config:** `wrangler.jsonc` (Worker `forgefit-os`, D1 binding `DB`) + `open-next.config.ts` (static-assets incremental cache — no R2 needed for this all-dynamic app)
+- **Database:** `src/lib/db.ts` resolves the D1 binding in production and the local SQLite file in `next dev`, so the local demo workflow is unchanged. D1 has no interactive transactions, so service transactions are sequential on D1 (pre-flight checks + unique constraints are the backstop).
+- **Secrets:** `BETTER_AUTH_SECRET` and `BETTER_AUTH_URL` are set with `wrangler secret bulk` — never committed. `.dev.vars` is for local preview only (gitignored).
+- **Redeploy:** `npm run deploy` (builds with OpenNext, then deploys). Preview locally with `npm run preview` against local D1 — apply migrations/seed with `npx wrangler d1 execute forgefit-os --local --file=...`.
+- **Windows note:** OpenNext’s bundler symlinks traced packages, which fails without symlink privilege. On the original dev machine `node_modules/@opennextjs/aws/dist/build/copyTracedFiles.js` carries a local junction/copy fallback patch (not committed); enabling Windows Developer Mode achieves the same without the patch.
+- **Passwords:** the online demo was seeded with fresh generated passwords (given to the owner privately) — the `ForgeFit123!` password in older docs/seed only applies to the local database.

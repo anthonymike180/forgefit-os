@@ -316,6 +316,34 @@ export async function verifyPayment(
   const today = todayInTz();
   const now = nowIso();
 
+  // Pre-flight checks that must fail BEFORE any write. This matters most on
+  // D1, where transaction() is emulated sequentially (no rollback).
+  if (payment.purpose === "membership" && payment.planId) {
+    const [plan] = await db
+      .select()
+      .from(membershipPlans)
+      .where(eq(membershipPlans.id, payment.planId))
+      .limit(1);
+    if (!plan) throw new Error("Plan not found for this payment");
+  }
+  if (payment.purpose === "pt_package" && payment.ptPackageId) {
+    const [pkg] = await db
+      .select()
+      .from(ptPackages)
+      .where(eq(ptPackages.id, payment.ptPackageId))
+      .limit(1);
+    if (!pkg) throw new Error("PT package not found for this payment");
+  }
+  if (payment.purpose === "retail" && payment.retailProductId) {
+    const qty = payment.retailQty ?? 1;
+    const movements = await db
+      .select({ delta: inventoryMovements.delta })
+      .from(inventoryMovements)
+      .where(eq(inventoryMovements.productId, payment.retailProductId));
+    const stock = movements.reduce((s, m) => s + m.delta, 0);
+    if (stock < qty) throw new Error(`Insufficient stock (have ${stock}, need ${qty})`);
+  }
+
   return db.transaction(async (tx) => {
     const updated = await tx
       .update(paymentRecords)
