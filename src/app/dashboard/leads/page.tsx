@@ -1,0 +1,168 @@
+import { desc, eq } from "drizzle-orm";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import { db } from "@/lib/db";
+import { getPrincipal, hasPermission } from "@/lib/principal";
+import { branches, leads, members } from "@/db/schema";
+import { EmptyState, PageHeader, Panel, StatusBadge, flash } from "@/components/ui-helpers";
+import { convertLeadAction, createLeadAction, updateLeadStatusAction } from "@/app/actions";
+import { SubmitButton } from "@/components/submit-button";
+
+export default async function LeadsPage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  const p = (await getPrincipal())!;
+  const [rows, branchRows, memberRows] = await Promise.all([
+    db.select().from(leads).where(eq(leads.organisationId, p.organisationId)).orderBy(desc(leads.createdAt)),
+    db.select().from(branches).where(eq(branches.organisationId, p.organisationId)),
+    db.select().from(members).where(eq(members.organisationId, p.organisationId)),
+  ]);
+  const memberPhones = new Set(memberRows.map((m) => m.phone));
+  const canWrite = hasPermission(p, "leads.create");
+
+  return (
+    <>
+      <PageHeader
+        title="Enquiries & Leads"
+        description="Capture enquiries, follow up, then convert to a member. Duplicate phones warn — they never merge silently."
+      />
+      {await flash(searchParams)}
+
+      {canWrite ? (
+        <Panel title="Capture a new enquiry">
+          <form action={createLeadAction} className="grid gap-3 sm:grid-cols-2">
+            <div className="space-y-1">
+              <Label htmlFor="fullName">Full name *</Label>
+              <Input id="fullName" name="fullName" required />
+            </div>
+            <div className="space-y-1">
+              <Label htmlFor="phone">Phone *</Label>
+              <Input id="phone" name="phone" required />
+            </div>
+            <div className="space-y-1">
+              <Label htmlFor="email">Email (optional)</Label>
+              <Input id="email" name="email" type="email" />
+            </div>
+            <div className="space-y-1">
+              <Label htmlFor="source">Source</Label>
+              <select id="source" name="source" className="h-9 w-full rounded-md border bg-background px-2 text-sm">
+                <option value="walk_in">Walk-in</option>
+                <option value="referral">Referral</option>
+                <option value="social">Social media</option>
+                <option value="website">Website</option>
+                <option value="other">Other</option>
+              </select>
+            </div>
+            <div className="space-y-1">
+              <Label htmlFor="interestedIn">Interested in</Label>
+              <Input id="interestedIn" name="interestedIn" placeholder="e.g. Monthly Flex, PT, Yoga" />
+            </div>
+            <div className="space-y-1">
+              <Label htmlFor="branchId">Branch</Label>
+              <select id="branchId" name="branchId" className="h-9 w-full rounded-md border bg-background px-2 text-sm">
+                {branchRows.map((b) => (
+                  <option key={b.id} value={b.id}>{b.name}</option>
+                ))}
+              </select>
+            </div>
+            <div className="space-y-1">
+              <Label htmlFor="nextFollowUpAt">Next follow-up</Label>
+              <Input id="nextFollowUpAt" name="nextFollowUpAt" type="datetime-local" />
+            </div>
+            <div className="flex items-end">
+              <SubmitButton pendingText="Capturing…">Capture lead</SubmitButton>
+            </div>
+          </form>
+        </Panel>
+      ) : null}
+
+      <Panel title={`Leads (${rows.length})`}>
+        {rows.length === 0 ? (
+          <EmptyState text="No leads yet. Capture your first enquiry above." />
+        ) : (
+          <div className="overflow-x-auto">
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Name</TableHead>
+                  <TableHead className="hidden md:table-cell">Phone</TableHead>
+                  <TableHead className="hidden md:table-cell">Source / Interest</TableHead>
+                  <TableHead>Status</TableHead>
+                  <TableHead>Actions</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {rows.map((lead) => (
+                  <TableRow key={lead.id}>
+                    <TableCell>
+                      <div className="font-medium">{lead.fullName}</div>
+                      <div className="text-xs text-muted-foreground md:hidden">{lead.phone}</div>
+                      {memberPhones.has(lead.phone) ? (
+                        <div className="text-xs text-amber-700">Phone matches an existing member</div>
+                      ) : null}
+                      {lead.nextFollowUpAt ? (
+                        <div className="text-xs text-muted-foreground">
+                          Follow-up: {new Date(lead.nextFollowUpAt).toLocaleString()}
+                        </div>
+                      ) : null}
+                    </TableCell>
+                    <TableCell className="hidden md:table-cell">{lead.phone}</TableCell>
+                    <TableCell className="hidden md:table-cell">
+                      {lead.source}
+                      <div className="text-xs text-muted-foreground">{lead.interestedIn ?? "—"}</div>
+                    </TableCell>
+                    <TableCell>
+                      <StatusBadge value={lead.status} />
+                      {lead.lostReason ? (
+                        <div className="mt-1 text-xs text-muted-foreground">{lead.lostReason}</div>
+                      ) : null}
+                    </TableCell>
+                    <TableCell>
+                      {canWrite && lead.status !== "converted" ? (
+                        <div className="space-y-2">
+                          <form action={updateLeadStatusAction} className="flex flex-col items-stretch gap-1.5 sm:flex-row sm:flex-wrap sm:items-center">
+                            <input type="hidden" name="leadId" value={lead.id} />
+                            <select name="status" defaultValue={lead.status} className="h-8 rounded-md border bg-background px-1 text-xs" aria-label="Lead status">
+                              <option value="new">New</option>
+                              <option value="contacted">Contacted</option>
+                              <option value="trial_booked">Trial booked</option>
+                              <option value="qualified">Qualified</option>
+                              <option value="lost">Lost</option>
+                            </select>
+                            <Input name="lostReason" placeholder="Lost reason (if Lost)" aria-label="Lost reason" className="h-11 w-full text-sm sm:h-8 sm:w-36 sm:text-xs" />
+                            <Button type="submit" size="sm" variant="outline">Update</Button>
+                          </form>
+                          {lead.status !== "lost" ? (
+                            <form action={convertLeadAction}>
+                              <input type="hidden" name="leadId" value={lead.id} />
+                              <Button type="submit" size="sm">Convert to member</Button>
+                            </form>
+                          ) : null}
+                        </div>
+                      ) : (
+                        <span className="text-xs text-muted-foreground">
+                          {lead.status === "converted" ? "Converted" : "Read only"}
+                        </span>
+                      )}
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </div>
+        )}
+      </Panel>
+    </>
+  );
+}
