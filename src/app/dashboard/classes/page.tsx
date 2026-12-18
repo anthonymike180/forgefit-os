@@ -150,11 +150,27 @@ export default async function ClassesPage({
                     <span className="text-muted-foreground">
                       {trainerName.get(s.trainerId ?? "") ?? "No trainer"} · {s.roomLabel ?? "—"}
                     </span>
-                    <span>Confirmed {confirmed.length}/{s.capacity}</span>
+                    <span className="tabular-nums">Confirmed {confirmed.length}/{s.capacity}</span>
                     {waitlisted.length > 0 ? (
-                      <span className="text-amber-700">Waitlist: {waitlisted.length}</span>
+                      <span className="font-medium text-warning">Waitlist: {waitlisted.length}</span>
                     ) : null}
                     <StatusBadge value={s.status} />
+                  </div>
+                  <div
+                    className="mt-2.5 h-1.5 overflow-hidden rounded-full bg-secondary"
+                    role="img"
+                    aria-label={`Capacity ${confirmed.length} of ${s.capacity} booked`}
+                  >
+                    <div
+                      className={
+                        confirmed.length >= s.capacity
+                          ? "h-full rounded-full bg-warning"
+                          : "h-full rounded-full bg-primary"
+                      }
+                      style={{
+                        width: `${s.capacity > 0 ? Math.min(100, Math.round((confirmed.length / s.capacity) * 100)) : 0}%`,
+                      }}
+                    />
                   </div>
                   <div className="mt-2 text-xs text-muted-foreground">
                     {confirmed.length > 0

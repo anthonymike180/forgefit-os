@@ -93,7 +93,12 @@ export default async function PlansPage({
                 <TableRow key={plan.id}>
                   <TableCell className="font-medium">{plan.name}</TableCell>
                   <TableCell>{plan.durationDays} days</TableCell>
-                  <TableCell>{formatNgn(plan.priceMinor)} {plan.currencyCode}</TableCell>
+                  <TableCell className="font-semibold whitespace-nowrap tabular-nums">
+                    {formatNgn(plan.priceMinor)} {plan.currencyCode}
+                    <div className="text-xs font-normal text-muted-foreground">
+                      ≈ {formatNgn(Math.round(plan.priceMinor / plan.durationDays))}/day
+                    </div>
+                  </TableCell>
                   <TableCell className="hidden md:table-cell">{plan.freezeAllowanceDays} days</TableCell>
                   <TableCell className="hidden md:table-cell">{plan.isActive ? "Yes" : "No"}</TableCell>
                 </TableRow>

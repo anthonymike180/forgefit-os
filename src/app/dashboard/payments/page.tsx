@@ -224,6 +224,7 @@ export default async function PaymentsPage({
                 <TableRow>
                   <TableHead>Member</TableHead>
                   <TableHead className="text-right">Amount</TableHead>
+                  <TableHead className="hidden lg:table-cell">Purpose</TableHead>
                   <TableHead className="hidden md:table-cell">Method</TableHead>
                   <TableHead>Status</TableHead>
                   <TableHead className="hidden md:table-cell">Recorded / Verified by</TableHead>
@@ -234,6 +235,7 @@ export default async function PaymentsPage({
                   <TableRow key={pay.id}>
                     <TableCell>{memberName.get(pay.memberId)}</TableCell>
                     <TableCell className="text-right font-medium">{formatNgn(pay.amountMinor)}</TableCell>
+                    <TableCell className="hidden capitalize lg:table-cell">{pay.purpose.replaceAll("_", " ")}</TableCell>
                     <TableCell className="hidden md:table-cell">{METHOD_LABELS[pay.method] ?? pay.method}</TableCell>
                     <TableCell><StatusBadge value={pay.status} /></TableCell>
                     <TableCell className="hidden text-xs md:table-cell">

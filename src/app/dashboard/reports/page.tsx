@@ -127,14 +127,25 @@ export default async function ReportsPage({
               <TableHeader>
                 <TableRow>
                   <TableHead>Method</TableHead>
-                  <TableHead>Verified total</TableHead>
+                  <TableHead className="text-right">Verified total</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {[...byMethod.entries()].map(([method, total]) => (
                   <TableRow key={method}>
-                    <TableCell>{method.replaceAll("_", " ")}</TableCell>
-                    <TableCell>{formatNgn(total)}</TableCell>
+                    <TableCell>
+                      {(
+                        {
+                          cash: "Cash",
+                          pos_card: "Card / POS",
+                          bank_transfer: "Bank Transfer",
+                          ussd: "USSD",
+                          mobile_money: "Mobile Money",
+                          other: "Other",
+                        } as Record<string, string>
+                      )[method] ?? method.replaceAll("_", " ")}
+                    </TableCell>
+                    <TableCell className="text-right font-medium tabular-nums">{formatNgn(total)}</TableCell>
                   </TableRow>
                 ))}
               </TableBody>
@@ -147,14 +158,14 @@ export default async function ReportsPage({
             <TableHeader>
               <TableRow>
                 <TableHead>Status</TableHead>
-                <TableHead>Count</TableHead>
+                <TableHead className="text-right">Count</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {["new", "contacted", "trial_booked", "qualified", "converted", "lost"].map((st) => (
                 <TableRow key={st}>
                   <TableCell><StatusBadge value={st} /></TableCell>
-                  <TableCell>{leadRows.filter((l) => l.status === st).length}</TableCell>
+                  <TableCell className="text-right tabular-nums">{leadRows.filter((l) => l.status === st).length}</TableCell>
                 </TableRow>
               ))}
             </TableBody>
@@ -169,8 +180,8 @@ export default async function ReportsPage({
               <TableHeader>
                 <TableRow>
                   <TableHead>Date</TableHead>
-                  <TableHead>Confirmed / Capacity</TableHead>
-                  <TableHead>Waitlist</TableHead>
+                  <TableHead className="text-right">Confirmed / Capacity</TableHead>
+                  <TableHead className="text-right">Waitlist</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -180,8 +191,8 @@ export default async function ReportsPage({
                   return (
                     <TableRow key={s.id}>
                       <TableCell>{s.sessionDate}</TableCell>
-                      <TableCell>{confirmed} / {s.capacity}</TableCell>
-                      <TableCell>{wait}</TableCell>
+                      <TableCell className="text-right tabular-nums">{confirmed} / {s.capacity}</TableCell>
+                      <TableCell className={`text-right tabular-nums ${wait > 0 ? "font-semibold text-warning" : ""}`}>{wait}</TableCell>
                     </TableRow>
                   );
                 })}
@@ -198,16 +209,24 @@ export default async function ReportsPage({
               <TableHeader>
                 <TableRow>
                   <TableHead>Member</TableHead>
-                  <TableHead>Amount</TableHead>
-                  <TableHead>Age (days)</TableHead>
+                  <TableHead className="text-right">Amount</TableHead>
+                  <TableHead className="text-right">Age (days)</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {pending.map((x) => (
                   <TableRow key={x.id}>
                     <TableCell>{memberName.get(x.memberId) ?? "—"}</TableCell>
-                    <TableCell>{formatNgn(x.amountMinor)}</TableCell>
-                    <TableCell>{diffDays(x.recordedAt.slice(0, 10), today)}</TableCell>
+                    <TableCell className="text-right tabular-nums">{formatNgn(x.amountMinor)}</TableCell>
+                    <TableCell
+                      className={
+                        diffDays(x.recordedAt.slice(0, 10), today) >= 2
+                          ? "text-right font-semibold text-warning tabular-nums"
+                          : "text-right tabular-nums"
+                      }
+                    >
+                      {diffDays(x.recordedAt.slice(0, 10), today)}
+                    </TableCell>
                   </TableRow>
                 ))}
               </TableBody>

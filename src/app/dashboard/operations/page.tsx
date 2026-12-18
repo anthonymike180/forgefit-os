@@ -201,7 +201,17 @@ export default async function OperationsPage({
                   <TableCell className="font-medium">{r.name}</TableCell>
                   <TableCell className="hidden md:table-cell">{r.sku}</TableCell>
                   <TableCell className="text-right font-medium tabular-nums">{formatNgn(r.priceMinor)}</TableCell>
-                  <TableCell className="text-right tabular-nums">{stockOf(r.id)}</TableCell>
+                  <TableCell
+                    className={`text-right tabular-nums ${
+                      stockOf(r.id) === 0
+                        ? "font-semibold text-danger"
+                        : stockOf(r.id) <= 5
+                          ? "font-semibold text-warning"
+                          : ""
+                    }`}
+                  >
+                    {stockOf(r.id) === 0 ? "0 · out" : stockOf(r.id)}
+                  </TableCell>
                   <TableCell className="hidden md:table-cell">{branchRows.find((b) => b.id === r.branchId)?.name ?? "—"}</TableCell>
                 </TableRow>
               ))}

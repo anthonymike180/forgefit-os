@@ -53,6 +53,15 @@ export default async function MembersPage({
           .includes(q),
       )
     : allMemberRows;
+  const statusFilter = typeof sp.status === "string" ? sp.status : "";
+  const visibleMembers = statusFilter
+    ? memberRows.filter((m) => m.status === statusFilter)
+    : memberRows;
+  const filterHref = (status: string) =>
+    `/dashboard/members?${new URLSearchParams({
+      ...(q ? { q } : {}),
+      ...(status ? { status } : {}),
+    }).toString()}`;
   const liveByMember = new Map<string, (typeof membershipRows)[number]>();
   for (const m of membershipRows) {
     if (!liveByMember.has(m.memberId)) liveByMember.set(m.memberId, m);
@@ -78,6 +87,27 @@ export default async function MembersPage({
           </a>
         </p>
       ) : null}
+
+      <nav aria-label="Filter members by profile status" className="mb-4 flex flex-wrap gap-2">
+        {[
+          { value: "", label: "All profiles" },
+          { value: "active", label: "Active" },
+          { value: "inactive", label: "Inactive" },
+        ].map((f) => (
+          <a
+            key={f.label}
+            href={filterHref(f.value)}
+            aria-current={statusFilter === f.value ? "true" : undefined}
+            className={
+              statusFilter === f.value
+                ? "inline-flex min-h-9 items-center rounded-full bg-primary px-3.5 text-[13px] font-medium text-primary-foreground"
+                : "inline-flex min-h-9 items-center rounded-full bg-secondary px-3.5 text-[13px] font-medium transition-colors hover:bg-accent"
+            }
+          >
+            {f.label}
+          </a>
+        ))}
+      </nav>
 
       {canCreate ? (
         <Panel title="Register a member (walk-in)">
@@ -120,9 +150,9 @@ export default async function MembersPage({
         </Panel>
       ) : null}
 
-      <Panel title={`Members (${memberRows.length})`}>
-        {memberRows.length === 0 ? (
-          <EmptyState text="No members yet." />
+      <Panel title={`Members (${visibleMembers.length})`}>
+        {visibleMembers.length === 0 ? (
+          <EmptyState text={q || statusFilter ? "No members match this search and filter." : "No members yet."} />
         ) : (
           <div className="overflow-x-auto">
             <Table>
@@ -137,7 +167,7 @@ export default async function MembersPage({
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {memberRows.map((m) => {
+                {visibleMembers.map((m) => {
                   const ms = liveByMember.get(m.id);
                   const eff = ms ? effectiveStatus(ms, today) : "none";
                   return (

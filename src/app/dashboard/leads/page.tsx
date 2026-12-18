@@ -31,12 +31,34 @@ export default async function LeadsPage({
   ]);
   const memberPhones = new Set(memberRows.map((m) => m.phone));
   const canWrite = hasPermission(p, "leads.create");
+  const sp = await searchParams;
+  const q = (typeof sp.q === "string" ? sp.q : "").trim().toLowerCase();
+  const leadRows = q
+    ? rows.filter((l) =>
+        [l.fullName, l.phone, l.email ?? ""].join(" ").toLowerCase().includes(q),
+      )
+    : rows;
 
   return (
     <>
       <PageHeader
         title="Enquiries & Leads"
         description="Capture enquiries, follow up, then convert to a member. Duplicate phones warn — they never merge silently."
+        action={
+          <form action="/dashboard/leads" method="get" role="search" className="flex w-full gap-2 sm:w-auto">
+            <Input
+              name="q"
+              type="search"
+              defaultValue={q}
+              placeholder="Search name, phone or email…"
+              aria-label="Search leads"
+              className="h-10 w-full sm:w-64"
+            />
+            <Button type="submit" variant="outline" className="shrink-0">
+              Search
+            </Button>
+          </form>
+        }
       />
       {await flash(searchParams)}
 
@@ -88,9 +110,9 @@ export default async function LeadsPage({
         </Panel>
       ) : null}
 
-      <Panel title={`Leads (${rows.length})`}>
-        {rows.length === 0 ? (
-          <EmptyState text="No leads yet. Capture your first enquiry above." />
+      <Panel title={`Leads (${leadRows.length})`}>
+        {leadRows.length === 0 ? (
+          <EmptyState text={q ? `No leads match “${sp.q}”. Try a different search.` : "No leads yet. Capture your first enquiry above."} />
         ) : (
           <div className="overflow-x-auto">
             <Table>
@@ -104,7 +126,7 @@ export default async function LeadsPage({
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {rows.map((lead) => (
+                {leadRows.map((lead) => (
                   <TableRow key={lead.id}>
                     <TableCell>
                       <div className="font-medium">{lead.fullName}</div>
@@ -113,8 +135,15 @@ export default async function LeadsPage({
                         <div className="text-xs text-amber-700">Phone matches an existing member</div>
                       ) : null}
                       {lead.nextFollowUpAt ? (
-                        <div className="text-xs text-muted-foreground">
-                          Follow-up: {new Date(lead.nextFollowUpAt).toLocaleString()}
+                        <div
+                          className={
+                            new Date(lead.nextFollowUpAt) < new Date()
+                              ? "text-xs font-medium text-danger"
+                              : "text-xs text-muted-foreground"
+                          }
+                        >
+                          {new Date(lead.nextFollowUpAt) < new Date() ? "Follow-up overdue: " : "Follow-up: "}
+                          {new Date(lead.nextFollowUpAt).toLocaleString()}
                         </div>
                       ) : null}
                     </TableCell>

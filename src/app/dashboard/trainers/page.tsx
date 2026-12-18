@@ -227,7 +227,7 @@ export default async function TrainersPage({
                       </div>
                     </TableCell>
                     <TableCell className="hidden lg:table-cell">{pkg.trainerId ? trainerName.get(pkg.trainerId) : "Any eligible"}</TableCell>
-                    <TableCell className="hidden text-right whitespace-normal lg:table-cell">{balanceOf(pkg.id)} remaining</TableCell>
+                    <TableCell className="hidden text-right font-semibold whitespace-normal tabular-nums lg:table-cell">{balanceOf(pkg.id)} remaining</TableCell>
                     <TableCell className="hidden text-xs lg:table-cell">{pkg.validFrom} → {pkg.validUntil}</TableCell>
                     <TableCell><StatusBadge value={pkg.status} /></TableCell>
                     {canDeliver ? (
