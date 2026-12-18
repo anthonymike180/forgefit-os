@@ -39,6 +39,33 @@
   --color-popover: var(--popover);
   --color-card-foreground: var(--card-foreground);
   --color-card: var(--card);
+  --color-success: var(--success);
+  --color-success-foreground: var(--success-foreground);
+  --color-warning: var(--warning);
+  --color-warning-foreground: var(--warning-foreground);
+  --color-danger: var(--danger);
+  --color-danger-foreground: var(--danger-foreground);
+  --color-info: var(--info);
+  --color-info-foreground: var(--info-foreground);
+  --color-pass: var(--pass);
+  --color-pass-foreground: var(--pass-foreground);
+  --color-lime-accent: var(--lime-accent);
+  --color-lime-accent-foreground: var(--lime-accent-foreground);
+  --shadow-overlay: var(--shadow-overlay);
+  --text-display: 1.75rem;
+  --text-display--line-height: 1.15;
+  --text-page: 1.625rem;
+  --text-page--line-height: 1.2;
+  --text-section: 1.25rem;
+  --text-section--line-height: 1.25;
+  --text-card-title: 1rem;
+  --text-card-title--line-height: 1.35;
+  --text-body: 0.9375rem;
+  --text-body--line-height: 1.5;
+  --text-label: 0.8125rem;
+  --text-label--line-height: 1.35;
+  --text-caption: 0.75rem;
+  --text-caption--line-height: 1.4;
   --radius-sm: calc(var(--radius) * 0.6);
   --radius-md: calc(var(--radius) * 0.8);
   --radius-lg: var(--radius);
@@ -84,41 +111,38 @@
   --sidebar-accent-foreground: oklch(0.24 0.05 155);
   --sidebar-border: oklch(0.9 0.015 150);
   --sidebar-ring: oklch(0.62 0.16 152);
+  /* Semantic status pairs (text colour on a pale tint of the same hue) */
+  --success: oklch(0.45 0.14 152);
+  --success-foreground: oklch(0.95 0.04 152);
+  --warning: oklch(0.48 0.12 75);
+  --warning-foreground: oklch(0.96 0.05 85);
+  --danger: oklch(0.5 0.18 27);
+  --danger-foreground: oklch(0.96 0.03 27);
+  --info: oklch(0.45 0.09 230);
+  --info-foreground: oklch(0.95 0.02 230);
+  /* Brand pass (deep forest card) + lime accent — replaces hardcoded hexes */
+  --pass: oklch(0.27 0.06 155);
+  --pass-foreground: oklch(0.99 0.01 150);
+  --lime-accent: oklch(0.82 0.17 132);
+  --lime-accent-foreground: oklch(0.35 0.09 150);
+  /* Elevation: cards/sheet are flat (tone + hairline); overlays only */
+  --shadow-overlay: 0 8px 30px rgb(20 40 30 / 0.12), 0 2px 8px rgb(20 40 30 / 0.08);
+  /* Motion */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  /* Layout */
+  --container-content: 72rem;
+  /* Z-index scale */
+  --z-sticky: 30;
+  --z-sidebar: 40;
+  --z-mobile-nav: 50;
+  --z-dropdown: 60;
+  --z-dialog: 80;
+  --z-toast: 100;
 }
 
-.dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
-  --sidebar: oklch(0.205 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.269 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.556 0 0);
-}
+/* No dark mode in v1: the previous stock .dark token block was removed
+   (unused and off-palette). Reintroduce deliberately with the brand hues
+   in :root if dark mode becomes a requirement. */
 
 @layer base {
   * {
@@ -146,4 +170,46 @@
       min-height: 44px;
     }
   }
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+/* Restrained motion system: gentle page entrance + chart bar reveal.
+   Both are neutralised by the reduced-motion block above. */
+@keyframes page-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes bar-in {
+  from {
+    transform: scaleY(0);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+
+.page-in {
+  animation: page-in 0.25s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.chart-bar {
+  transform-box: fill-box;
+  transform-origin: bottom;
+  animation: bar-in 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
 }

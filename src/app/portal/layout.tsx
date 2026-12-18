@@ -5,6 +5,8 @@ import { Button } from "@/components/ui/button";
 import { getPrincipal } from "@/lib/principal";
 import { signOutAction } from "@/app/actions";
 import { AvatarInitials } from "@/components/visual";
+import { FlashToaster } from "@/components/flash-toaster";
+import { Toaster } from "@/components/ui/sonner";
 
 export default async function PortalLayout({
   children,
@@ -44,8 +46,10 @@ export default async function PortalLayout({
       </header>
 
       <div className="bg-card ring-1 ring-border md:mx-2 md:mb-2 md:rounded-[20px]">
-        <main className="mx-auto w-full max-w-6xl px-4 py-6 sm:px-6">{children}</main>
+        <main className="page-in mx-auto w-full max-w-(--container-content) px-4 py-6 sm:px-6">{children}</main>
       </div>
+      <Toaster position="top-center" />
+      <FlashToaster />
     </div>
   );
 }

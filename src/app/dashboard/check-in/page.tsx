@@ -16,6 +16,7 @@ import { attendanceCheckins, branches, members, user } from "@/db/schema";
 import { EmptyState, PageHeader, Panel, StatusBadge, flash } from "@/components/ui-helpers";
 import { checkInTokenAction, manualCheckInAction } from "@/app/actions";
 import { SubmitButton } from "@/components/submit-button";
+import { NativeSelect } from "@/components/native-select";
 
 export default async function CheckInPage({
   searchParams,
@@ -71,11 +72,11 @@ export default async function CheckInPage({
               {siteBranch ? <input type="hidden" name="branchId" value={siteBranch.id} /> : null}
               <div className="space-y-1">
                 <Label htmlFor="memberId">Member</Label>
-                <select id="memberId" name="memberId" required className="h-11 w-full rounded-md border bg-background px-2 text-sm sm:h-9 sm:w-72">
+                <NativeSelect id="memberId" name="memberId" required className="h-11 w-full rounded-md border bg-background px-2 text-sm sm:h-9 sm:w-72">
                   {memberRows.map((m) => (
                     <option key={m.id} value={m.id}>{m.fullName} ({m.memberCode})</option>
                   ))}
-                </select>
+                </NativeSelect>
               </div>
               <SubmitButton variant="outline" pendingText="Checking in…">Manual check-in</SubmitButton>
             </form>

@@ -22,6 +22,7 @@ import {
 import { EmptyState, PageHeader, Panel, flash } from "@/components/ui-helpers";
 import { createAssessmentAction } from "@/app/actions";
 import { SubmitButton } from "@/components/submit-button";
+import { NativeSelect } from "@/components/native-select";
 
 export default async function AssessmentsPage({
   searchParams,
@@ -84,11 +85,11 @@ export default async function AssessmentsPage({
           <form action={createAssessmentAction} className="grid gap-3 sm:grid-cols-2">
             <div className="space-y-1">
               <Label htmlFor="memberId">Member *</Label>
-              <select id="memberId" name="memberId" required className="h-9 w-full rounded-md border bg-background px-2 text-sm">
+              <NativeSelect id="memberId" name="memberId" required className="h-9 w-full rounded-md border bg-background px-2 text-sm">
                 {memberRows.map((m) => (
                   <option key={m.id} value={m.id}>{m.fullName} ({m.memberCode})</option>
                 ))}
-              </select>
+              </NativeSelect>
             </div>
             <div className="space-y-1">
               <Label htmlFor="assessedOn">Date</Label>

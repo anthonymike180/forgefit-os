@@ -27,6 +27,8 @@ import {
   unfreezeMembershipAction,
 } from "@/app/actions";
 import { SubmitButton } from "@/components/submit-button";
+import { ConfirmDialog } from "@/components/confirm-dialog";
+import { NativeSelect } from "@/components/native-select";
 import { effectiveStatus } from "@/lib/services";
 
 export default async function MembersPage({
@@ -94,11 +96,11 @@ export default async function MembersPage({
             </div>
             <div className="space-y-1">
               <Label htmlFor="branchId">Home branch</Label>
-              <select id="branchId" name="branchId" className="h-9 w-full rounded-md border bg-background px-2 text-sm">
+              <NativeSelect id="branchId" name="branchId" className="h-9 w-full rounded-md border bg-background px-2 text-sm">
                 {branchRows.map((b) => (
                   <option key={b.id} value={b.id}>{b.name}</option>
                 ))}
-              </select>
+              </NativeSelect>
             </div>
             <div className="space-y-1">
               <Label htmlFor="dateOfBirth">Date of birth</Label>
@@ -158,13 +160,27 @@ export default async function MembersPage({
                       <TableCell className="hidden md:table-cell"><StatusBadge value={m.status} /></TableCell>
                       {canDeactivate ? (
                         <TableCell>
-                          <form action={setMemberStatusAction}>
-                            <input type="hidden" name="memberId" value={m.id} />
-                            <input type="hidden" name="status" value={m.status === "active" ? "inactive" : "active"} />
-                            <Button type="submit" size="sm" variant="outline">
-                              {m.status === "active" ? "Deactivate" : "Reactivate"}
-                            </Button>
-                          </form>
+                          {m.status === "active" ? (
+                            <ConfirmDialog
+                              trigger={<Button type="button" size="sm" variant="outline">Deactivate</Button>}
+                              title="Deactivate this member?"
+                              description={`${m.fullName} will be blocked from check-in and new bookings until reactivated. Their history and payments stay intact.`}
+                            >
+                              <form action={setMemberStatusAction} className="flex justify-end gap-2">
+                                <input type="hidden" name="memberId" value={m.id} />
+                                <input type="hidden" name="status" value="inactive" />
+                                <SubmitButton variant="destructive" size="sm" pendingText="Deactivating…">Yes, deactivate</SubmitButton>
+                              </form>
+                            </ConfirmDialog>
+                          ) : (
+                            <form action={setMemberStatusAction}>
+                              <input type="hidden" name="memberId" value={m.id} />
+                              <input type="hidden" name="status" value="active" />
+                              <Button type="submit" size="sm" variant="outline">
+                                Reactivate
+                              </Button>
+                            </form>
+                          )}
                         </TableCell>
                       ) : null}
                     </TableRow>

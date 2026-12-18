@@ -16,6 +16,7 @@ import { branches, membershipPlans } from "@/db/schema";
 import { EmptyState, PageHeader, Panel, flash } from "@/components/ui-helpers";
 import { createPlanAction } from "@/app/actions";
 import { SubmitButton } from "@/components/submit-button";
+import { NativeSelect } from "@/components/native-select";
 
 export default async function PlansPage({
   searchParams,
@@ -59,12 +60,12 @@ export default async function PlansPage({
             </div>
             <div className="space-y-1">
               <Label htmlFor="branchId">Branch (blank = all branches)</Label>
-              <select id="branchId" name="branchId" className="h-9 w-full rounded-md border bg-background px-2 text-sm">
+              <NativeSelect id="branchId" name="branchId" className="h-9 w-full rounded-md border bg-background px-2 text-sm">
                 <option value="">All branches</option>
                 {branchRows.map((b) => (
                   <option key={b.id} value={b.id}>{b.name}</option>
                 ))}
-              </select>
+              </NativeSelect>
             </div>
             <div className="flex items-end">
               <SubmitButton pendingText="Creating…">Create plan</SubmitButton>

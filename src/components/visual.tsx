@@ -56,7 +56,7 @@ export function BarChart({
         viewBox={`0 0 ${width} ${height}`}
         className="w-full"
         role="img"
-        aria-label="Bar chart"
+        aria-label={`Bar chart. Highest value ${data[maxIndex]?.display ?? "0"} in ${data[maxIndex]?.label ?? ""}.`}
       >
         {ticks.map((t, i) => {
           const y = padT + plotH - (t / niceMax) * plotH;
@@ -91,7 +91,11 @@ export function BarChart({
                 height={Math.max(barH, d.value > 0 ? 3 : 0)}
                 rx="7"
                 ry="7"
-                fill={isMax ? "#A3E635" : "#DCE8DA"}
+                className="chart-bar"
+                style={{
+                  animationDelay: `${i * 60}ms`,
+                  fill: isMax ? "var(--lime-accent)" : "#DCE8DA",
+                }}
               />
               <text
                 x={x + barW / 2}
@@ -150,7 +154,7 @@ export function Sparkline({
   return (
     <svg viewBox={`0 0 ${width} ${height}`} className="inline-block" aria-hidden="true">
       <polygon points={area} fill="#16A34A" opacity="0.12" />
-      <polyline points={pts.join(" ")} fill="none" stroke="#16A34A" strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" />
+      <polyline points={pts.join(" ")} fill="none" style={{ stroke: "var(--chart-1)" }} strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" />
     </svg>
   );
 }
@@ -159,7 +163,7 @@ const TINTS = [
   { bg: "#DFF3E3", fg: "#14532D" },
   { bg: "#DCEAFE", fg: "#1E3A5F" },
   { bg: "#FFE8D6", fg: "#6B3A14" },
-  { bg: "#E9E4FF", fg: "#3B2E6B" },
+  { bg: "#D7F0EE", fg: "#0F4C4C" },
   { bg: "#FFDFE8", fg: "#6B1F38" },
   { bg: "#FFF3C4", fg: "#66500A" },
 ];

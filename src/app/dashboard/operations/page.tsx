@@ -30,6 +30,7 @@ import {
   updateTicketAction,
 } from "@/app/actions";
 import { SubmitButton } from "@/components/submit-button";
+import { NativeSelect } from "@/components/native-select";
 
 export default async function OperationsPage({
   searchParams,
@@ -136,12 +137,12 @@ export default async function OperationsPage({
                     <TableCell>
                       <form action={updateTicketAction} className="flex flex-col items-stretch gap-1.5 sm:flex-row sm:items-center">
                         <input type="hidden" name="ticketId" value={t.id} />
-                        <select name="status" defaultValue={t.status} className="h-11 w-full rounded-md border bg-background px-2 text-sm sm:h-8 sm:w-auto sm:text-xs" aria-label="Ticket status">
+                        <NativeSelect name="status" defaultValue={t.status} className="h-11 w-full rounded-md border bg-background px-2 text-sm sm:h-8 sm:w-auto sm:text-xs" aria-label="Ticket status">
                           <option value="open">Open</option>
                           <option value="in_progress">In progress</option>
                           <option value="resolved">Resolved</option>
                           <option value="cancelled">Cancelled</option>
-                        </select>
+                        </NativeSelect>
                         <Button type="submit" size="sm" variant="outline">Save</Button>
                       </form>
                     </TableCell>
@@ -155,11 +156,11 @@ export default async function OperationsPage({
           <form action={createTicketAction} className="mt-4 grid gap-3 border-t pt-4 sm:grid-cols-2 xl:grid-cols-4">
             <div className="space-y-1">
               <Label htmlFor="equipmentId">Equipment *</Label>
-              <select id="equipmentId" name="equipmentId" required className="h-9 w-full rounded-md border bg-background px-2 text-sm">
+              <NativeSelect id="equipmentId" name="equipmentId" required className="h-9 w-full rounded-md border bg-background px-2 text-sm">
                 {equipmentRows.map((e) => (
                   <option key={e.id} value={e.id}>{e.name}</option>
                 ))}
-              </select>
+              </NativeSelect>
             </div>
             <div className="space-y-1 sm:col-span-2">
               <Label htmlFor="issue">Issue *</Label>
@@ -167,11 +168,11 @@ export default async function OperationsPage({
             </div>
             <div className="space-y-1">
               <Label htmlFor="priority">Priority</Label>
-              <select id="priority" name="priority" className="h-9 w-full rounded-md border bg-background px-2 text-sm">
+              <NativeSelect id="priority" name="priority" className="h-9 w-full rounded-md border bg-background px-2 text-sm">
                 <option value="low">Low</option>
                 <option value="normal">Normal</option>
                 <option value="high">High</option>
-              </select>
+              </NativeSelect>
             </div>
             <div className="flex items-end">
               <SubmitButton pendingText="Opening…">Open ticket</SubmitButton>
@@ -230,11 +231,11 @@ export default async function OperationsPage({
           <form action={adjustInventoryAction} className="mt-4 grid gap-3 border-t pt-4 sm:grid-cols-2 xl:grid-cols-4">
             <div className="space-y-1">
               <Label htmlFor="productId">Product</Label>
-              <select id="productId" name="productId" required className="h-9 w-full rounded-md border bg-background px-2 text-sm">
+              <NativeSelect id="productId" name="productId" required className="h-9 w-full rounded-md border bg-background px-2 text-sm">
                 {productRows.map((r) => (
                   <option key={r.id} value={r.id}>{r.name} (stock {stockOf(r.id)})</option>
                 ))}
-              </select>
+              </NativeSelect>
             </div>
             <div className="space-y-1">
               <Label htmlFor="delta">Adjustment (+restock / −damage)</Label>

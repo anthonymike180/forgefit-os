@@ -31,6 +31,9 @@ import { EmptyState, Panel, StatusBadge, flash } from "@/components/ui-helpers";
 import { Sparkline } from "@/components/visual";
 import { effectiveStatus, issueQrToken } from "@/lib/services";
 import { bookClassAction, cancelBookingAction } from "@/app/actions";
+import { StatCard } from "@/components/stat-card";
+import { ConfirmDialog } from "@/components/confirm-dialog";
+import { SubmitButton } from "@/components/submit-button";
 import { cn } from "@/lib/utils";
 
 export default async function PortalPage({
@@ -117,10 +120,10 @@ export default async function PortalPage({
   return (
     <>
       <div className="mb-5">
-        <h1 className="text-[28px] leading-tight font-bold tracking-tight">
+        <h1 className="text-display font-bold tracking-tight">
           Hello, {member?.fullName.split(" ")[0] ?? "Member"}
         </h1>
-        <p className="mt-1 text-[15px] text-muted-foreground">
+        <p className="mt-1 text-body text-muted-foreground">
           {membership
             ? `${membership.planNameSnapshot} · ${eff.replaceAll("_", " ")} until ${membership.endsOn}${daysLeft !== null && daysLeft >= 0 ? ` (${daysLeft} days left)` : ""} · ${creditsLeft} PT credits left`
             : "Your membership, payments, bookings, PT credits, and progress — only your own information is shown here."}
@@ -131,10 +134,10 @@ export default async function PortalPage({
       <div className="grid items-start gap-5 lg:grid-cols-[380px_minmax(0,1fr)]">
         {/* Membership pass — the dark card, with the live QR inside it */}
         <div className="space-y-4">
-          <div className="rounded-[20px] bg-[#0C3B26] p-5 text-white">
+          <div className="rounded-[20px] bg-pass p-5 text-pass-foreground">
             <div className="flex items-center justify-between">
               <span className="flex items-center gap-2 font-bold">
-                <span className="grid size-8 place-items-center rounded-lg bg-[#A3E635] text-[#14532D]">
+                <span className="grid size-8 place-items-center rounded-lg bg-lime-accent text-lime-accent-foreground">
                   <Dumbbell className="size-4" aria-hidden="true" />
                 </span>
                 ForgeFit OS
@@ -150,7 +153,7 @@ export default async function PortalPage({
               <span
                 className={cn(
                   "rounded-full px-2.5 py-0.5 text-xs font-bold",
-                  eff === "active" ? "bg-[#A3E635] text-[#14532D]" : "bg-white/20 text-white",
+                  eff === "active" ? "bg-lime-accent text-lime-accent-foreground" : "bg-white/20 text-white",
                 )}
               >
                 {eff.replaceAll("_", " ")}
@@ -189,25 +192,21 @@ export default async function PortalPage({
         {/* Right column */}
         <div className="min-w-0 space-y-5">
           <div className="grid grid-cols-3 gap-px overflow-hidden rounded-[20px] bg-border ring-1 ring-border">
-            <div className="bg-card p-4 sm:p-5">
-              <p className="text-[13px] text-muted-foreground">PT credits left</p>
-              <p className="mt-1 text-2xl font-semibold tabular-nums">{creditsLeft}</p>
-              <p className="mt-0.5 text-xs text-muted-foreground">
-                {activePt.length > 0 ? `until ${activePt[0].validUntil}` : "No active PT package"}
-              </p>
-            </div>
-            <div className="bg-card p-4 sm:p-5">
-              <p className="text-[13px] text-muted-foreground">Check-ins this month</p>
-              <p className="mt-1 text-2xl font-semibold tabular-nums">{checkinsThisMonth}</p>
-              <p className="mt-0.5 text-xs text-muted-foreground">Allowed entries</p>
-            </div>
-            <div className="bg-card p-4 sm:p-5">
-              <p className="text-[13px] text-muted-foreground">Classes booked</p>
-              <p className="mt-1 text-2xl font-semibold tabular-nums">
-                {bookings.filter((b) => ["confirmed", "waitlisted"].includes(b.status)).length}
-              </p>
-              <p className="mt-0.5 text-xs text-muted-foreground">Upcoming &amp; waitlisted</p>
-            </div>
+            <StatCard
+              label="PT credits left"
+              value={String(creditsLeft)}
+              caption={activePt.length > 0 ? `until ${activePt[0].validUntil}` : "No active PT package"}
+            />
+            <StatCard
+              label="Check-ins this month"
+              value={String(checkinsThisMonth)}
+              caption="Allowed entries"
+            />
+            <StatCard
+              label="Classes booked"
+              value={String(bookings.filter((b) => ["confirmed", "waitlisted"].includes(b.status)).length)}
+              caption="Upcoming & waitlisted"
+            />
           </div>
 
           <Panel title="Next class">
@@ -233,10 +232,16 @@ export default async function PortalPage({
                   </p>
                 </div>
                 {nextBooking ? (
-                  <form action={cancelBookingAction}>
-                    <input type="hidden" name="bookingId" value={nextBooking.id} />
-                    <Button type="submit" variant="outline" size="sm">Cancel booking</Button>
-                  </form>
+                  <ConfirmDialog
+                    trigger={<Button type="button" variant="outline" size="sm">Cancel booking</Button>}
+                    title="Cancel this booking?"
+                    description="Your place will be released. If someone is waiting, the first eligible person will be promoted automatically."
+                  >
+                    <form action={cancelBookingAction} className="flex justify-end gap-2">
+                      <input type="hidden" name="bookingId" value={nextBooking.id} />
+                      <SubmitButton variant="destructive" size="sm" pendingText="Cancelling…">Yes, cancel booking</SubmitButton>
+                    </form>
+                  </ConfirmDialog>
                 ) : (
                   <form action={bookClassAction}>
                     <input type="hidden" name="sessionId" value={nextSession.id} />
@@ -329,10 +334,16 @@ export default async function PortalPage({
                       ) : null}
                     </div>
                     {mine ? (
-                      <form action={cancelBookingAction}>
-                        <input type="hidden" name="bookingId" value={mine.id} />
-                        <Button type="submit" size="sm" variant="outline">Cancel</Button>
-                      </form>
+                      <ConfirmDialog
+                        trigger={<Button type="button" size="sm" variant="outline">Cancel</Button>}
+                        title="Cancel this booking?"
+                        description="Your place will be released. If someone is waiting, the first eligible person will be promoted automatically."
+                      >
+                        <form action={cancelBookingAction} className="flex justify-end gap-2">
+                          <input type="hidden" name="bookingId" value={mine.id} />
+                          <SubmitButton variant="destructive" size="sm" pendingText="Cancelling…">Yes, cancel</SubmitButton>
+                        </form>
+                      </ConfirmDialog>
                     ) : (
                       <form action={bookClassAction}>
                         <input type="hidden" name="sessionId" value={s.id} />

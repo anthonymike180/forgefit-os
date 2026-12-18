@@ -16,6 +16,7 @@ import { branches, leads, members } from "@/db/schema";
 import { EmptyState, PageHeader, Panel, StatusBadge, flash } from "@/components/ui-helpers";
 import { convertLeadAction, createLeadAction, updateLeadStatusAction } from "@/app/actions";
 import { SubmitButton } from "@/components/submit-button";
+import { NativeSelect } from "@/components/native-select";
 
 export default async function LeadsPage({
   searchParams,
@@ -56,13 +57,13 @@ export default async function LeadsPage({
             </div>
             <div className="space-y-1">
               <Label htmlFor="source">Source</Label>
-              <select id="source" name="source" className="h-9 w-full rounded-md border bg-background px-2 text-sm">
+              <NativeSelect id="source" name="source" className="h-9 w-full rounded-md border bg-background px-2 text-sm">
                 <option value="walk_in">Walk-in</option>
                 <option value="referral">Referral</option>
                 <option value="social">Social media</option>
                 <option value="website">Website</option>
                 <option value="other">Other</option>
-              </select>
+              </NativeSelect>
             </div>
             <div className="space-y-1">
               <Label htmlFor="interestedIn">Interested in</Label>
@@ -70,11 +71,11 @@ export default async function LeadsPage({
             </div>
             <div className="space-y-1">
               <Label htmlFor="branchId">Branch</Label>
-              <select id="branchId" name="branchId" className="h-9 w-full rounded-md border bg-background px-2 text-sm">
+              <NativeSelect id="branchId" name="branchId" className="h-9 w-full rounded-md border bg-background px-2 text-sm">
                 {branchRows.map((b) => (
                   <option key={b.id} value={b.id}>{b.name}</option>
                 ))}
-              </select>
+              </NativeSelect>
             </div>
             <div className="space-y-1">
               <Label htmlFor="nextFollowUpAt">Next follow-up</Label>
@@ -133,13 +134,13 @@ export default async function LeadsPage({
                         <div className="space-y-2">
                           <form action={updateLeadStatusAction} className="flex flex-col items-stretch gap-1.5 sm:flex-row sm:flex-wrap sm:items-center">
                             <input type="hidden" name="leadId" value={lead.id} />
-                            <select name="status" defaultValue={lead.status} className="h-8 rounded-md border bg-background px-1 text-xs" aria-label="Lead status">
+                            <NativeSelect name="status" defaultValue={lead.status} className="h-8 rounded-md border bg-background px-1 text-xs" aria-label="Lead status">
                               <option value="new">New</option>
                               <option value="contacted">Contacted</option>
                               <option value="trial_booked">Trial booked</option>
                               <option value="qualified">Qualified</option>
                               <option value="lost">Lost</option>
-                            </select>
+                            </NativeSelect>
                             <Input name="lostReason" placeholder="Lost reason (if Lost)" aria-label="Lost reason" className="h-11 w-full text-sm sm:h-8 sm:w-36 sm:text-xs" />
                             <Button type="submit" size="sm" variant="outline">Update</Button>
                           </form>

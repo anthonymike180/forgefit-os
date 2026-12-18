@@ -21,6 +21,10 @@ import {
 import { signOutAction } from "@/app/actions";
 import { AvatarInitials } from "@/components/visual";
 import { MobileBottomNav, SidebarNav, type NavItem } from "@/components/sidebar-nav";
+import { UserMenu } from "@/components/user-menu";
+import { FlashToaster } from "@/components/flash-toaster";
+import { Toaster } from "@/components/ui/sonner";
+import { TooltipProvider } from "@/components/ui/tooltip";
 
 export default async function DashboardLayout({
   children,
@@ -122,16 +126,18 @@ export default async function DashboardLayout({
           </Link>
 
           <div className="min-h-0 flex-1 overflow-y-auto pe-1 [scrollbar-width:thin] [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-border">
-            <SidebarNav groups={groups} />
+            <TooltipProvider delayDuration={300}>
+              <SidebarNav groups={groups} />
+            </TooltipProvider>
           </div>
 
           <div className="mt-3 shrink-0 space-y-3">
-            <div className="hidden rounded-[20px] bg-[#0C3B26] p-4 text-white lg:block">
+            <div className="hidden rounded-[20px] bg-pass p-4 text-pass-foreground lg:block">
               <p className="text-sm font-semibold">Front desk today</p>
               <p className="mt-1 text-sm text-white/80 tabular-nums">
                 {allowedToday} checked in · {deniedToday} denied
               </p>
-              <Button asChild className="mt-3 w-full bg-[#A3E635] font-semibold text-[#14532D] hover:bg-[#BCEB5A]">
+              <Button asChild variant="lime" className="mt-3 w-full font-semibold">
                 <Link href="/dashboard/check-in">
                   <ScanLine aria-hidden="true" /> QR check-in
                 </Link>
@@ -195,7 +201,18 @@ export default async function DashboardLayout({
                   </span>
                 ) : null}
               </Link>
-              <AvatarInitials name={principal.name} size="sm" />
+              <span className="hidden md:block">
+                <UserMenu
+                  name={principal.name}
+                  email={principal.email}
+                  roleCodes={principal.roleCodes}
+                  memberId={principal.memberId}
+                  signOutAction={signOutAction}
+                />
+              </span>
+              <span className="md:hidden">
+                <AvatarInitials name={principal.name} size="sm" />
+              </span>
               <form action={signOutAction} className="md:hidden">
                 <Button type="submit" variant="ghost" size="icon" aria-label="Sign out" title="Sign out">
                   <LogOut aria-hidden="true" />
@@ -206,7 +223,7 @@ export default async function DashboardLayout({
 
           {/* White sheet inset on the tinted frame (framed-sheet shell) */}
           <div className="flex-1 overflow-hidden bg-card ring-1 ring-border md:mr-2 md:mb-2 md:rounded-[20px]">
-            <main className="mx-auto w-full px-4 py-6 pb-24 sm:px-6 md:pb-6">
+            <main className="page-in mx-auto w-full px-4 py-6 pb-24 sm:px-6 md:pb-6">
               {children}
             </main>
           </div>
@@ -214,6 +231,8 @@ export default async function DashboardLayout({
       </div>
 
       <MobileBottomNav groups={groups} />
+      <Toaster position="top-center" />
+      <FlashToaster />
     </div>
   );
 }

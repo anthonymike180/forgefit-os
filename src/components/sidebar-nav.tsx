@@ -19,6 +19,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 
 export type NavItem = {
   href: string;
@@ -68,30 +69,36 @@ export function SidebarNav({
               const active = isActive(item.href);
               return (
                 <li key={item.href}>
-                  <Link
-                    href={item.href}
-                    aria-current={active ? "page" : undefined}
-                    title={item.label}
-                    className={cn(
-                      "flex items-center gap-3 rounded-xl px-3 py-2 text-sm transition-colors",
-                      active
-                        ? "bg-primary font-semibold text-primary-foreground"
-                        : "text-foreground/80 hover:bg-white/70 hover:text-foreground",
-                    )}
-                  >
-                    <Icon className="size-[18px] shrink-0" aria-hidden="true" />
-                    <span className="hidden lg:inline">{item.label}</span>
-                    {typeof item.count === "number" && item.count > 0 ? (
-                      <span
+                  <Tooltip>
+                    <TooltipTrigger asChild>
+                      <Link
+                        href={item.href}
+                        aria-label={item.label}
+                        aria-current={active ? "page" : undefined}
+                        title={item.label}
                         className={cn(
-                          "ms-auto hidden rounded-full px-2 py-0.5 text-[11px] font-bold tabular-nums lg:inline",
-                          active ? "bg-white/25 text-white" : "bg-primary/15 text-primary",
+                          "flex min-h-10 items-center gap-3 rounded-xl px-3 py-2 text-sm transition-[background-color,color] duration-200",
+                          active
+                            ? "bg-primary font-semibold text-primary-foreground"
+                            : "text-foreground/80 hover:bg-white/70 hover:text-foreground",
                         )}
                       >
-                        {item.count}
-                      </span>
-                    ) : null}
-                  </Link>
+                        <Icon className="size-[18px] shrink-0" aria-hidden="true" />
+                        <span className="hidden lg:inline">{item.label}</span>
+                        {typeof item.count === "number" && item.count > 0 ? (
+                          <span
+                            className={cn(
+                              "ms-auto hidden rounded-full px-2 py-0.5 text-[11px] font-bold tabular-nums lg:inline",
+                              active ? "bg-white/25 text-white" : "bg-primary/15 text-primary",
+                            )}
+                          >
+                            {item.count}
+                          </span>
+                        ) : null}
+                      </Link>
+                    </TooltipTrigger>
+                    <TooltipContent side="right">{item.label}</TooltipContent>
+                  </Tooltip>
                 </li>
               );
             })}

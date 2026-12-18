@@ -28,6 +28,7 @@ import {
 } from "@/db/schema";
 import { flash } from "@/components/ui-helpers";
 import { AvatarInitials, BarChart } from "@/components/visual";
+import { StatCard } from "@/components/stat-card";
 import { effectiveStatus } from "@/lib/services";
 
 const TZ = "Africa/Lagos";
@@ -254,10 +255,10 @@ export default async function DashboardPage({
       {/* Title row */}
       <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-end sm:gap-4">
         <div className="min-w-0 flex-1">
-          <h1 className="text-[28px] leading-tight font-bold tracking-tight">
+          <h1 className="text-display font-bold tracking-tight">
             {greeting}, {firstName}
           </h1>
-          <p className="mt-1 text-[15px] text-muted-foreground">
+          <p className="mt-1 text-body text-muted-foreground">
             {findingParts.length > 0
               ? findingParts.join(" · ")
               : "Everything is quiet today — no payments, expiries, or alerts need attention."}
@@ -283,20 +284,13 @@ export default async function DashboardPage({
           {/* KPI strip: one container split into equal cells */}
           <div className="grid grid-cols-2 gap-px overflow-hidden rounded-[20px] bg-border ring-1 ring-border 2xl:grid-cols-4">
             {kpis.map((kpi) => (
-              <div key={kpi.label} className="bg-card p-5">
-                <p className="text-[13px] text-muted-foreground">{kpi.label}</p>
-                <p
-                  className={cn(
-                    "mt-1 font-semibold whitespace-nowrap tabular-nums",
-                    kpi.lead
-                      ? "text-[clamp(1.1rem,1.9vw,1.65rem)] leading-tight"
-                      : "text-2xl leading-tight",
-                  )}
-                >
-                  {kpi.value}
-                </p>
-                <p className="mt-1 text-xs text-muted-foreground">{kpi.caption}</p>
-              </div>
+              <StatCard
+                key={kpi.label}
+                label={kpi.label}
+                value={kpi.value}
+                caption={kpi.caption}
+                lead={kpi.lead}
+              />
             ))}
           </div>
 
@@ -396,7 +390,7 @@ export default async function DashboardPage({
             </div>
           </div>
 
-          <div className="rounded-[20px] bg-[#0C3B26] p-5 text-white">
+          <div className="rounded-[20px] bg-pass p-5 text-pass-foreground">
             <p className="text-sm text-white/70">Next class</p>
             {nextSession ? (
               <>
@@ -428,14 +422,14 @@ export default async function DashboardPage({
                   </div>
                   <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-white/20">
                     <div
-                      className="h-full rounded-full bg-[#A3E635]"
+                      className="h-full rounded-full bg-lime-accent"
                       style={{
                         width: `${nextSession.capacity > 0 ? Math.min(100, Math.round((nextConfirmed / nextSession.capacity) * 100)) : 0}%`,
                       }}
                     />
                   </div>
                 </div>
-                <Button asChild className="mt-4 w-full bg-[#A3E635] font-semibold text-[#14532D] hover:bg-[#BCEB5A]">
+                <Button asChild variant="lime" className="mt-4 w-full font-semibold">
                   <Link href="/dashboard/classes">View class &amp; bookings</Link>
                 </Button>
               </>

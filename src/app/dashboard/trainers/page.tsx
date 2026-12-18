@@ -29,6 +29,7 @@ import {
   createTrainerAction,
 } from "@/app/actions";
 import { SubmitButton } from "@/components/submit-button";
+import { NativeSelect } from "@/components/native-select";
 
 export default async function TrainersPage({
   searchParams,
@@ -104,11 +105,11 @@ export default async function TrainersPage({
             <form action={createTrainerAction} className="space-y-3">
               <div className="space-y-1">
                 <Label htmlFor="userId">Staff user</Label>
-                <select id="userId" name="userId" required className="h-9 w-full rounded-md border bg-background px-2 text-sm">
+                <NativeSelect id="userId" name="userId" required className="h-9 w-full rounded-md border bg-background px-2 text-sm">
                   {usersWithoutProfile.map((u) => (
                     <option key={u.id} value={u.id}>{u.name} ({u.email})</option>
                   ))}
-                </select>
+                </NativeSelect>
               </div>
               <div className="space-y-1">
                 <Label htmlFor="displayName">Display name *</Label>
@@ -125,19 +126,19 @@ export default async function TrainersPage({
             <form action={assignTrainerAction} className="space-y-3">
               <div className="space-y-1">
                 <Label htmlFor="trainerId">Trainer</Label>
-                <select id="trainerId" name="trainerId" required className="h-9 w-full rounded-md border bg-background px-2 text-sm">
+                <NativeSelect id="trainerId" name="trainerId" required className="h-9 w-full rounded-md border bg-background px-2 text-sm">
                   {trainers.map((t) => (
                     <option key={t.id} value={t.id}>{t.displayName}</option>
                   ))}
-                </select>
+                </NativeSelect>
               </div>
               <div className="space-y-1">
                 <Label htmlFor="memberId">Member</Label>
-                <select id="memberId" name="memberId" required className="h-9 w-full rounded-md border bg-background px-2 text-sm">
+                <NativeSelect id="memberId" name="memberId" required className="h-9 w-full rounded-md border bg-background px-2 text-sm">
                   {memberRows.map((m) => (
                     <option key={m.id} value={m.id}>{m.fullName} ({m.memberCode})</option>
                   ))}
-                </select>
+                </NativeSelect>
               </div>
               <SubmitButton pendingText="Assigning…">Assign</SubmitButton>
             </form>
@@ -150,20 +151,20 @@ export default async function TrainersPage({
           <form action={createPtPackageAction} className="grid gap-3 sm:grid-cols-2">
             <div className="space-y-1">
               <Label htmlFor="ptMemberId">Member *</Label>
-              <select id="ptMemberId" name="memberId" required className="h-9 w-full rounded-md border bg-background px-2 text-sm">
+              <NativeSelect id="ptMemberId" name="memberId" required className="h-9 w-full rounded-md border bg-background px-2 text-sm">
                 {memberRows.map((m) => (
                   <option key={m.id} value={m.id}>{m.fullName} ({m.memberCode})</option>
                 ))}
-              </select>
+              </NativeSelect>
             </div>
             <div className="space-y-1">
               <Label htmlFor="ptTrainerId">Trainer (blank = any eligible)</Label>
-              <select id="ptTrainerId" name="trainerId" className="h-9 w-full rounded-md border bg-background px-2 text-sm">
+              <NativeSelect id="ptTrainerId" name="trainerId" className="h-9 w-full rounded-md border bg-background px-2 text-sm">
                 <option value="">Any eligible trainer</option>
                 {trainers.map((t) => (
                   <option key={t.id} value={t.id}>{t.displayName}</option>
                 ))}
-              </select>
+              </NativeSelect>
             </div>
             <div className="space-y-1">
               <Label htmlFor="ptName">Package name</Label>

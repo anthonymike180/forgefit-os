@@ -29,6 +29,7 @@ import {
   verifyPaymentAction,
 } from "@/app/actions";
 import { SubmitButton } from "@/components/submit-button";
+import { NativeSelect } from "@/components/native-select";
 
 const METHOD_LABELS: Record<string, string> = {
   cash: "Cash",
@@ -84,49 +85,49 @@ export default async function PaymentsPage({
           <form action={recordPaymentAction} className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
             <div className="space-y-1">
               <Label htmlFor="memberId">Member *</Label>
-              <select id="memberId" name="memberId" required className="h-9 w-full rounded-md border bg-background px-2 text-sm">
+              <NativeSelect id="memberId" name="memberId" required className="h-9 w-full rounded-md border bg-background px-2 text-sm">
                 {memberRows.map((m) => (
                   <option key={m.id} value={m.id}>{m.fullName} ({m.memberCode})</option>
                 ))}
-              </select>
+              </NativeSelect>
             </div>
             <div className="space-y-1">
               <Label htmlFor="purpose">Purpose</Label>
-              <select id="purpose" name="purpose" className="h-9 w-full rounded-md border bg-background px-2 text-sm">
+              <NativeSelect id="purpose" name="purpose" className="h-9 w-full rounded-md border bg-background px-2 text-sm">
                 <option value="membership">Membership / renewal</option>
                 <option value="pt_package">Personal training package</option>
                 <option value="retail">Retail sale</option>
                 <option value="other">Other</option>
-              </select>
+              </NativeSelect>
             </div>
             <div className="space-y-1">
               <Label htmlFor="planId">Plan (for membership payments)</Label>
-              <select id="planId" name="planId" className="h-9 w-full rounded-md border bg-background px-2 text-sm">
+              <NativeSelect id="planId" name="planId" className="h-9 w-full rounded-md border bg-background px-2 text-sm">
                 <option value="">— None —</option>
                 {planRows.map((pl) => (
                   <option key={pl.id} value={pl.id}>{pl.name} — {formatNgn(pl.priceMinor)}</option>
                 ))}
-              </select>
+              </NativeSelect>
             </div>
             <div className="space-y-1">
               <Label htmlFor="ptPackageId">PT package awaiting payment</Label>
-              <select id="ptPackageId" name="ptPackageId" className="h-9 w-full rounded-md border bg-background px-2 text-sm">
+              <NativeSelect id="ptPackageId" name="ptPackageId" className="h-9 w-full rounded-md border bg-background px-2 text-sm">
                 <option value="">— None —</option>
                 {pendingPt.map((pkg) => (
                   <option key={pkg.id} value={pkg.id}>
                     {memberName.get(pkg.memberId) ?? "Member"} — {pkg.name} ({pkg.totalCredits} credits, {formatNgn(pkg.priceMinor)})
                   </option>
                 ))}
-              </select>
+              </NativeSelect>
             </div>
             <div className="space-y-1">
               <Label htmlFor="retailProductId">Retail product + qty (for retail sales)</Label>
-              <select id="retailProductId" name="retailProductId" className="h-9 w-full rounded-md border bg-background px-2 text-sm">
+              <NativeSelect id="retailProductId" name="retailProductId" className="h-9 w-full rounded-md border bg-background px-2 text-sm">
                 <option value="">— None —</option>
                 {retailRows.map((r) => (
                   <option key={r.id} value={r.id}>{r.name} — {formatNgn(r.priceMinor)}</option>
                 ))}
-              </select>
+              </NativeSelect>
             </div>
             <div className="space-y-1">
               <Label htmlFor="retailQty">Retail quantity</Label>
@@ -134,11 +135,11 @@ export default async function PaymentsPage({
             </div>
             <div className="space-y-1">
               <Label htmlFor="method">Method</Label>
-              <select id="method" name="method" className="h-9 w-full rounded-md border bg-background px-2 text-sm">
+              <NativeSelect id="method" name="method" className="h-9 w-full rounded-md border bg-background px-2 text-sm">
                 {Object.entries(METHOD_LABELS).map(([v, label]) => (
                   <option key={v} value={v}>{label}</option>
                 ))}
-              </select>
+              </NativeSelect>
             </div>
             <div className="space-y-1">
               <Label htmlFor="amountNaira">Amount (₦) *</Label>

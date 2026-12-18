@@ -29,6 +29,8 @@ import {
   createSessionAction,
 } from "@/app/actions";
 import { SubmitButton } from "@/components/submit-button";
+import { ConfirmDialog } from "@/components/confirm-dialog";
+import { NativeSelect } from "@/components/native-select";
 
 export default async function ClassesPage({
   searchParams,
@@ -80,20 +82,20 @@ export default async function ClassesPage({
             <form action={createSessionAction} className="grid gap-3 sm:grid-cols-2">
               <div className="space-y-1">
                 <Label htmlFor="classTypeId">Class *</Label>
-                <select id="classTypeId" name="classTypeId" required className="h-9 w-full rounded-md border bg-background px-2 text-sm">
+                <NativeSelect id="classTypeId" name="classTypeId" required className="h-9 w-full rounded-md border bg-background px-2 text-sm">
                   {types.map((t) => (
                     <option key={t.id} value={t.id}>{t.name}</option>
                   ))}
-                </select>
+                </NativeSelect>
               </div>
               <div className="space-y-1">
                 <Label htmlFor="trainerId">Trainer</Label>
-                <select id="trainerId" name="trainerId" className="h-9 w-full rounded-md border bg-background px-2 text-sm">
+                <NativeSelect id="trainerId" name="trainerId" className="h-9 w-full rounded-md border bg-background px-2 text-sm">
                   <option value="">— None —</option>
                   {trainerRows.map((t) => (
                     <option key={t.id} value={t.id}>{t.displayName}</option>
                   ))}
-                </select>
+                </NativeSelect>
               </div>
               <div className="space-y-1">
                 <Label htmlFor="sessionDate">Date *</Label>
@@ -117,11 +119,11 @@ export default async function ClassesPage({
               </div>
               <div className="space-y-1">
                 <Label htmlFor="branchId">Branch</Label>
-                <select id="branchId" name="branchId" className="h-9 w-full rounded-md border bg-background px-2 text-sm">
+                <NativeSelect id="branchId" name="branchId" className="h-9 w-full rounded-md border bg-background px-2 text-sm">
                   {branchRows.map((b) => (
                     <option key={b.id} value={b.id}>{b.name}</option>
                   ))}
-                </select>
+                </NativeSelect>
               </div>
               <div className="flex items-end sm:col-span-2">
                 <SubmitButton pendingText="Scheduling…">Schedule session</SubmitButton>
@@ -167,11 +169,11 @@ export default async function ClassesPage({
                       <input type="hidden" name="sessionId" value={s.id} />
                       <div className="space-y-1">
                         <Label htmlFor={`member-${s.id}`}>Book member</Label>
-                        <select id={`member-${s.id}`} name="memberId" required className="h-11 w-full rounded-md border bg-background px-2 text-sm sm:h-9 sm:w-72">
+                        <NativeSelect id={`member-${s.id}`} name="memberId" required className="h-11 w-full rounded-md border bg-background px-2 text-sm sm:h-9 sm:w-72">
                           {memberRows.map((m) => (
                             <option key={m.id} value={m.id}>{m.fullName} ({m.memberCode})</option>
                           ))}
-                        </select>
+                        </NativeSelect>
                       </div>
                       <Button type="submit" size="sm">Book / join waitlist</Button>
                     </form>
@@ -214,10 +216,16 @@ export default async function ClassesPage({
                         <TableCell className="hidden md:table-cell">{new Date(b.createdAt).toLocaleString()}</TableCell>
                         <TableCell>
                           {["confirmed", "waitlisted"].includes(b.status) && hasPermission(p, "bookings.cancel") ? (
-                            <form action={cancelBookingAction}>
-                              <input type="hidden" name="bookingId" value={b.id} />
-                              <Button type="submit" size="sm" variant="outline">Cancel</Button>
-                            </form>
+                            <ConfirmDialog
+                              trigger={<Button type="button" size="sm" variant="outline">Cancel</Button>}
+                              title="Cancel this booking?"
+                              description="The place will be released. If someone is waiting, the first eligible person will be promoted automatically."
+                            >
+                              <form action={cancelBookingAction} className="flex justify-end gap-2">
+                                <input type="hidden" name="bookingId" value={b.id} />
+                                <SubmitButton variant="destructive" size="sm" pendingText="Cancelling…">Yes, cancel booking</SubmitButton>
+                              </form>
+                            </ConfirmDialog>
                           ) : (
                             <span className="text-xs text-muted-foreground">—</span>
                           )}
