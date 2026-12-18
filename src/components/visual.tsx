@@ -63,7 +63,7 @@ export function BarChart({
           return (
             <g key={i}>
               <line x1={padL} x2={width - padR} y1={y} y2={y} stroke="#E9F0E8" strokeWidth="1" />
-              <text x={padL - 8} y={y + 4} textAnchor="end" fontSize="11" fill="#7A8B7E">
+              <text x={padL - 8} y={y + 4} textAnchor="end" fontSize="12" fill="#68766A">
                 {compactAxis(Math.round(t), kind)}
               </text>
             </g>
@@ -84,6 +84,7 @@ export function BarChart({
           const isMax = i === maxIndex && d.value > 0;
           return (
             <g key={`${d.label}-${i}`}>
+              <title>{`${d.label}: ${d.display}`}</title>
               <rect
                 x={x}
                 y={y}
@@ -102,7 +103,7 @@ export function BarChart({
                 y={padT + plotH + 20}
                 textAnchor="middle"
                 fontSize="12"
-                fill={isMax ? "#14532D" : "#7A8B7E"}
+                fill={isMax ? "#14532D" : "#68766A"}
                 fontWeight={isMax ? 700 : 400}
               >
                 {d.label}

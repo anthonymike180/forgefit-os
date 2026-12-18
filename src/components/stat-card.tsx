@@ -9,11 +9,13 @@ export function StatCard({
   value,
   caption,
   lead = false,
+  valueClassName,
 }: {
   label: string;
   value: string;
   caption?: string;
   lead?: boolean;
+  valueClassName?: string;
 }) {
   return (
     <div className="bg-card p-5">
@@ -24,6 +26,7 @@ export function StatCard({
           lead
             ? "text-[clamp(1.1rem,1.9vw,1.65rem)] leading-tight"
             : "text-2xl leading-tight",
+          valueClassName,
         )}
       >
         {value}

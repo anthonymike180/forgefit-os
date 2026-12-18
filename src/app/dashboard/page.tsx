@@ -2,9 +2,13 @@ import Link from "next/link";
 import { and, asc, desc, eq } from "drizzle-orm";
 import {
   ArrowRight,
+  CalendarClock,
   CheckCircle2,
+  CreditCard,
+  HeartPulse,
   Plus,
   ScanLine,
+  ShieldAlert,
   UserPlus,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -177,21 +181,40 @@ export default async function DashboardPage({
     : [];
   const nextConfirmed = nextSessionBookings.filter((b) => b.status === "confirmed").length;
   const nextWaitlist = nextSessionBookings.filter((b) => b.status === "waitlisted").length;
+  const nextDayLabel = !nextSession
+    ? null
+    : nextSession.sessionDate === today
+      ? "Today"
+      : nextSession.sessionDate === addDays(today, 1)
+        ? "Tomorrow"
+        : new Date(`${nextSession.sessionDate}T00:00:00Z`).toLocaleDateString("en-NG", {
+            weekday: "short",
+            timeZone: TZ,
+          });
 
   const recentPayments = [...payments]
     .sort((a, b) => b.recordedAt.localeCompare(a.recordedAt))
     .slice(0, 5);
 
-  const attention: { dot: string; title: string; detail: string; href: string; cta: string }[] = [
+  const attention: {
+    chip: string;
+    icon: typeof CreditCard;
+    title: string;
+    detail: string;
+    href: string;
+    cta: string;
+  }[] = [
     ...pending.slice(0, 3).map((pay) => ({
-      dot: "bg-amber-500",
+      chip: "bg-warning/10 text-warning",
+      icon: CreditCard,
       title: `Verify ${formatNgn(pay.amountMinor)} — ${memberName.get(pay.memberId) ?? "Member"}`,
       detail: `${pay.method.replaceAll("_", " ")} · waiting ${diffDays(pay.recordedAt.slice(0, 10), today)}d`,
       href: "/dashboard/payments",
       cta: "Review",
     })),
     ...expiring7.slice(0, 2).map((m) => ({
-      dot: "bg-orange-500",
+      chip: "bg-warning/10 text-warning",
+      icon: CalendarClock,
       title: `${memberName.get(m.memberId) ?? "Member"} expires ${m.endsOn}`,
       detail: `${m.planNameSnapshot} · ${diffDays(today, m.endsOn)}d left`,
       href: "/dashboard/members",
@@ -200,7 +223,8 @@ export default async function DashboardPage({
     ...(deniedToday.length > 0
       ? [
           {
-            dot: "bg-red-500",
+            chip: "bg-danger/10 text-danger",
+            icon: ShieldAlert,
             title: `${deniedToday.length} denied check-in${deniedToday.length === 1 ? "" : "s"} today`,
             detail: "Latest reasons are on the check-in page",
             href: "/dashboard/check-in",
@@ -211,7 +235,8 @@ export default async function DashboardPage({
     ...(flags.length > 0
       ? [
           {
-            dot: "bg-sky-500",
+            chip: "bg-info/10 text-info",
+            icon: HeartPulse,
             title: `${flags.length} retention flag${flags.length === 1 ? "" : "s"} need follow-up`,
             detail: "Each flag shows the rule and facts behind it",
             href: "/dashboard/retention",
@@ -231,6 +256,7 @@ export default async function DashboardPage({
     {
       label: "Pending verification",
       value: String(pending.length),
+      valueClassName: pending.length > 0 ? "text-warning" : undefined,
       caption:
         pending.length > 0
           ? `${formatNgn(pending.reduce((s, x) => s + x.amountMinor, 0))} waiting — not revenue yet`
@@ -282,7 +308,7 @@ export default async function DashboardPage({
         {/* Main column */}
         <div className="min-w-0 space-y-5">
           {/* KPI strip: one container split into equal cells */}
-          <div className="grid grid-cols-2 gap-px overflow-hidden rounded-[20px] bg-border ring-1 ring-border 2xl:grid-cols-4">
+          <div className="page-in grid grid-cols-2 gap-px overflow-hidden rounded-[20px] bg-border ring-1 ring-border 2xl:grid-cols-4">
             {kpis.map((kpi) => (
               <StatCard
                 key={kpi.label}
@@ -290,12 +316,13 @@ export default async function DashboardPage({
                 value={kpi.value}
                 caption={kpi.caption}
                 lead={kpi.lead}
+                valueClassName={kpi.valueClassName}
               />
             ))}
           </div>
 
           {/* Main chart */}
-          <Card className="py-0">
+          <Card className="page-in py-0" style={{ animationDelay: "60ms" }}>
             <CardHeader className="flex-row items-center justify-between gap-3 pt-5 pb-0">
               <div>
                 <CardTitle className="text-base font-semibold">
@@ -312,7 +339,7 @@ export default async function DashboardPage({
                   href="/dashboard?metric=revenue"
                   aria-current={metric === "revenue" ? "true" : undefined}
                   className={cn(
-                    "rounded-full px-3 py-1 text-xs font-medium",
+                    "flex min-h-9 items-center rounded-full px-3 py-1 text-xs font-medium transition-colors focus-visible:ring-2 focus-visible:ring-ring/60 focus-visible:outline-none",
                     metric === "revenue" ? "bg-white" : "text-muted-foreground",
                   )}
                 >
@@ -322,7 +349,7 @@ export default async function DashboardPage({
                   href="/dashboard?metric=checkins"
                   aria-current={metric === "checkins" ? "true" : undefined}
                   className={cn(
-                    "rounded-full px-3 py-1 text-xs font-medium",
+                    "flex min-h-9 items-center rounded-full px-3 py-1 text-xs font-medium transition-colors focus-visible:ring-2 focus-visible:ring-ring/60 focus-visible:outline-none",
                     metric === "checkins" ? "bg-white" : "text-muted-foreground",
                   )}
                 >
@@ -336,7 +363,7 @@ export default async function DashboardPage({
           </Card>
 
           {/* Attention queue */}
-          <Card className="py-0">
+          <Card className="page-in py-0" style={{ animationDelay: "120ms" }}>
             <CardHeader className="pt-5 pb-2">
               <CardTitle className="text-base font-semibold">Needs attention today</CardTitle>
             </CardHeader>
@@ -349,15 +376,30 @@ export default async function DashboardPage({
               ) : (
                 <ul className="divide-y divide-border">
                   {attention.map((item, i) => (
-                    <li key={i} className="flex items-center gap-3 py-3">
-                      <span className={cn("size-2.5 shrink-0 rounded-full", item.dot)} aria-hidden="true" />
+                    <li
+                      key={i}
+                      className="group -mx-2 flex items-center gap-3 rounded-xl px-2 py-3 transition-colors hover:bg-secondary/60"
+                    >
+                      <span
+                        className={cn(
+                          "grid size-9 shrink-0 place-items-center rounded-full",
+                          item.chip,
+                        )}
+                        aria-hidden="true"
+                      >
+                        <item.icon className="size-4" />
+                      </span>
                       <div className="min-w-0 flex-1">
                         <p className="truncate text-sm font-medium">{item.title}</p>
                         <p className="text-xs text-muted-foreground">{item.detail}</p>
                       </div>
                       <Button asChild variant="ghost" size="sm" className="shrink-0">
                         <Link href={item.href}>
-                          {item.cta} <ArrowRight aria-hidden="true" />
+                          {item.cta}{" "}
+                          <ArrowRight
+                            aria-hidden="true"
+                            className="transition-transform duration-200 group-hover:translate-x-0.5"
+                          />
                         </Link>
                       </Button>
                     </li>
@@ -370,7 +412,7 @@ export default async function DashboardPage({
 
         {/* Right rail */}
         <div className="space-y-5">
-          <div>
+          <div className="page-in" style={{ animationDelay: "80ms" }}>
             <h2 className="mb-2 text-sm font-semibold">Quick actions</h2>
             <div className="grid grid-cols-3 gap-2">
               {[
@@ -381,7 +423,7 @@ export default async function DashboardPage({
                 <Link
                   key={a.href}
                   href={a.href}
-                  className="flex flex-col items-center gap-1.5 rounded-2xl bg-secondary px-2 py-4 text-center text-xs font-medium transition-colors hover:bg-accent"
+                  className="flex min-h-[92px] flex-col items-center justify-center gap-2 rounded-2xl bg-secondary px-2 py-4 text-center text-[13px] leading-tight font-medium transition-[background-color,transform] duration-200 hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring/60 focus-visible:outline-none active:translate-y-px"
                 >
                   <a.icon className="size-5 text-primary" aria-hidden="true" />
                   {a.label}
@@ -390,13 +432,29 @@ export default async function DashboardPage({
             </div>
           </div>
 
-          <div className="rounded-[20px] bg-pass p-5 text-pass-foreground">
-            <p className="text-sm text-white/70">Next class</p>
+          <div
+            className="page-in rounded-[20px] bg-pass p-5 text-pass-foreground"
+            style={{ animationDelay: "140ms" }}
+          >
+            <div className="flex items-center justify-between gap-2">
+              <p className="text-sm text-white/70">Next class</p>
+              {nextDayLabel ? (
+                <span className="rounded-full bg-white/15 px-2.5 py-0.5 text-xs font-semibold text-white">
+                  {nextDayLabel}
+                </span>
+              ) : null}
+            </div>
             {nextSession ? (
               <>
-                <p className="mt-1 text-xl font-bold">{typeName.get(nextSession.classTypeId)}</p>
+                <p className="mt-1.5 text-2xl font-bold tracking-tight">{typeName.get(nextSession.classTypeId)}</p>
                 <p className="mt-1 text-sm text-white/80">
-                  {nextSession.sessionDate} ·{" "}
+                  {new Date(`${nextSession.sessionDate}T00:00:00Z`).toLocaleDateString("en-NG", {
+                    weekday: "short",
+                    day: "numeric",
+                    month: "short",
+                    timeZone: TZ,
+                  })}{" "}
+                  ·{" "}
                   {new Date(nextSession.startsAt).toLocaleTimeString("en-NG", {
                     hour: "numeric",
                     minute: "2-digit",
@@ -420,7 +478,7 @@ export default async function DashboardPage({
                     </span>
                     {nextWaitlist > 0 ? <span>{nextWaitlist} waiting</span> : null}
                   </div>
-                  <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-white/20">
+                  <div className="mt-1.5 h-2.5 overflow-hidden rounded-full bg-white/20">
                     <div
                       className="h-full rounded-full bg-lime-accent"
                       style={{
@@ -438,7 +496,7 @@ export default async function DashboardPage({
             )}
           </div>
 
-          <div>
+          <div className="page-in" style={{ animationDelay: "200ms" }}>
             <div className="mb-2 flex items-center justify-between">
               <h2 className="text-sm font-semibold">Recent payments</h2>
               <Button asChild variant="ghost" size="sm">
@@ -452,21 +510,38 @@ export default async function DashboardPage({
             ) : (
               <ul className="divide-y divide-border rounded-[20px] bg-card px-4 ring-1 ring-border">
                 {recentPayments.map((pay) => (
-                  <li key={pay.id} className="flex items-center gap-3 py-3">
+                  <li
+                    key={pay.id}
+                    className="-mx-2 flex items-center gap-3 rounded-xl px-2 py-3 transition-colors hover:bg-secondary/60"
+                  >
                     <AvatarInitials name={memberName.get(pay.memberId) ?? "Member"} size="sm" />
                     <div className="min-w-0 flex-1">
                       <p className="truncate text-sm font-medium">{memberName.get(pay.memberId)}</p>
                       <p className="text-xs text-muted-foreground">
-                        {pay.method.replaceAll("_", " ")} · {pay.recordedAt.slice(0, 10)}
+                        {pay.method.replaceAll("_", " ")} ·{" "}
+                        {new Date(`${pay.recordedAt.slice(0, 10)}T00:00:00Z`).toLocaleDateString("en-NG", {
+                          day: "numeric",
+                          month: "short",
+                          timeZone: "UTC",
+                        })}
                       </p>
                     </div>
                     <div className="text-end">
                       <p className="text-sm font-semibold tabular-nums">{formatNgn(pay.amountMinor)}</p>
-                      <p className="flex items-center justify-end gap-1 text-[11px] text-muted-foreground">
+                      <p
+                        className={cn(
+                          "flex items-center justify-end gap-1 text-caption",
+                          pay.status === "verified"
+                            ? "text-success"
+                            : pay.status === "pending_verification"
+                              ? "text-warning"
+                              : "text-danger",
+                        )}
+                      >
                         <span
                           className={cn(
                             "size-1.5 rounded-full",
-                            pay.status === "verified" ? "bg-emerald-500" : pay.status === "pending_verification" ? "bg-amber-500" : "bg-red-500",
+                            pay.status === "verified" ? "bg-success" : pay.status === "pending_verification" ? "bg-warning" : "bg-danger",
                           )}
                           aria-hidden="true"
                         />
