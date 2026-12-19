@@ -37,6 +37,11 @@ import { effectiveStatus } from "@/lib/services";
 
 const TZ = "Africa/Lagos";
 
+/** One money format across the dashboard: whole naira, no trailing .00 */
+function formatNgnWhole(minor: number): string {
+  return formatNgn(minor).replace(/\.00$/, "");
+}
+
 function monthBuckets(today: string) {
   const [y, m] = today.split("-").map(Number);
   const buckets: { key: string; label: string }[] = [];
@@ -111,7 +116,7 @@ export default async function DashboardPage({
   const revenueCaption =
     prior30 === 0
       ? last30 > 0
-        ? `${formatNgn(last30)} in the last 30 days`
+        ? `${formatNgnWhole(last30)} in the last 30 days`
         : "No verified revenue in the last 30 days"
       : `${last30 >= prior30 ? "+" : "−"}${Math.abs(Math.round(((last30 - prior30) / prior30) * 100))}% vs prior 30 days`;
 
@@ -151,20 +156,14 @@ export default async function DashboardPage({
     return {
       label: b.label,
       value: Math.max(value, 0) / 100,
-      display: formatNgn(Math.max(value, 0)),
+      display: formatNgnWhole(Math.max(value, 0)),
     };
   });
-
-  const hourLagos = Number(
-    new Intl.DateTimeFormat("en-GB", { timeZone: TZ, hour: "2-digit", hourCycle: "h23" }).format(new Date()),
-  );
-  const greeting = hourLagos < 12 ? "Good morning" : hourLagos < 17 ? "Good afternoon" : "Good evening";
-  const firstName = p.name.split(" ")[0];
 
   const findingParts: string[] = [];
   if (pending.length > 0)
     findingParts.push(
-      `${pending.length} payment${pending.length === 1 ? "" : "s"} waiting verification (${formatNgn(pending.reduce((s, x) => s + x.amountMinor, 0))})`,
+      `${pending.length} payment${pending.length === 1 ? "" : "s"} waiting verification (${formatNgnWhole(pending.reduce((s, x) => s + x.amountMinor, 0))})`,
     );
   if (expiring7.length > 0)
     findingParts.push(`${expiring7.length} membership${expiring7.length === 1 ? "" : "s"} expiring this week`);
@@ -205,15 +204,15 @@ export default async function DashboardPage({
     cta: string;
   }[] = [
     ...pending.slice(0, 3).map((pay) => ({
-      chip: "bg-warning/10 text-warning",
+      chip: "bg-secondary text-muted-foreground",
       icon: CreditCard,
-      title: `Verify ${formatNgn(pay.amountMinor)} — ${memberName.get(pay.memberId) ?? "Member"}`,
+      title: `Verify ${formatNgnWhole(pay.amountMinor)} — ${memberName.get(pay.memberId) ?? "Member"}`,
       detail: `${pay.method.replaceAll("_", " ")} · waiting ${diffDays(pay.recordedAt.slice(0, 10), today)}d`,
       href: "/dashboard/payments",
       cta: "Review",
     })),
     ...expiring7.slice(0, 2).map((m) => ({
-      chip: "bg-warning/10 text-warning",
+      chip: "bg-secondary text-muted-foreground",
       icon: CalendarClock,
       title: `${memberName.get(m.memberId) ?? "Member"} expires ${m.endsOn}`,
       detail: `${m.planNameSnapshot} · ${diffDays(today, m.endsOn)}d left`,
@@ -223,7 +222,7 @@ export default async function DashboardPage({
     ...(deniedToday.length > 0
       ? [
           {
-            chip: "bg-danger/10 text-danger",
+            chip: "bg-secondary text-muted-foreground",
             icon: ShieldAlert,
             title: `${deniedToday.length} denied check-in${deniedToday.length === 1 ? "" : "s"} today`,
             detail: "Latest reasons are on the check-in page",
@@ -235,7 +234,7 @@ export default async function DashboardPage({
     ...(flags.length > 0
       ? [
           {
-            chip: "bg-info/10 text-info",
+            chip: "bg-secondary text-muted-foreground",
             icon: HeartPulse,
             title: `${flags.length} retention flag${flags.length === 1 ? "" : "s"} need follow-up`,
             detail: "Each flag shows the rule and facts behind it",
@@ -249,7 +248,7 @@ export default async function DashboardPage({
   const kpis = [
     {
       label: "Verified revenue",
-      value: formatNgn(totalRevenueMinor).replace(/\.00$/, ""),
+      value: formatNgnWhole(totalRevenueMinor),
       caption: revenueCaption,
       lead: true,
     },
@@ -259,7 +258,7 @@ export default async function DashboardPage({
       valueClassName: pending.length > 0 ? "text-warning" : undefined,
       caption:
         pending.length > 0
-          ? `${formatNgn(pending.reduce((s, x) => s + x.amountMinor, 0))} waiting — not revenue yet`
+          ? `${formatNgnWhole(pending.reduce((s, x) => s + x.amountMinor, 0))} waiting — not revenue yet`
           : "Nothing waiting",
     },
     {
@@ -281,9 +280,7 @@ export default async function DashboardPage({
       {/* Title row */}
       <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-end sm:gap-4">
         <div className="min-w-0 flex-1">
-          <h1 className="text-display font-bold tracking-tight">
-            {greeting}, {firstName}
-          </h1>
+          <h1 className="text-display font-medium">Overview</h1>
           <p className="mt-1 text-body text-muted-foreground">
             {findingParts.length > 0
               ? findingParts.join(" · ")
@@ -325,7 +322,7 @@ export default async function DashboardPage({
           <Card className="page-in py-0" style={{ animationDelay: "60ms" }}>
             <CardHeader className="flex-row items-center justify-between gap-3 pt-5 pb-0">
               <div>
-                <CardTitle className="text-base font-semibold">
+                <CardTitle className="text-base font-medium">
                   {metric === "checkins" ? "Check-ins" : "Verified revenue"}
                 </CardTitle>
                 <p className="text-xs text-muted-foreground">
@@ -358,14 +355,14 @@ export default async function DashboardPage({
               </div>
             </CardHeader>
             <CardContent className="px-3 pb-4">
-              <BarChart data={chartData} kind={metric === "checkins" ? "count" : "money"} />
+              <BarChart data={chartData} kind={metric === "checkins" ? "count" : "money"} height={280} />
             </CardContent>
           </Card>
 
           {/* Attention queue */}
           <Card className="page-in py-0" style={{ animationDelay: "120ms" }}>
             <CardHeader className="pt-5 pb-2">
-              <CardTitle className="text-base font-semibold">Needs attention today</CardTitle>
+              <CardTitle className="text-base font-medium">Needs attention today</CardTitle>
             </CardHeader>
             <CardContent className="pb-4">
               {attention.length === 0 ? (
@@ -413,7 +410,7 @@ export default async function DashboardPage({
         {/* Right rail */}
         <div className="space-y-5">
           <div className="page-in" style={{ animationDelay: "80ms" }}>
-            <h2 className="mb-2 text-sm font-semibold">Quick actions</h2>
+            <h2 className="mb-2 text-sm font-medium">Quick actions</h2>
             <div className="grid grid-cols-3 gap-2">
               {[
                 { href: "/dashboard/payments", label: "Record payment", icon: Plus },
@@ -425,7 +422,7 @@ export default async function DashboardPage({
                   href={a.href}
                   className="flex min-h-[92px] flex-col items-center justify-center gap-2 rounded-2xl bg-secondary px-2 py-4 text-center text-[13px] leading-tight font-medium transition-[background-color,transform] duration-200 hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring/60 focus-visible:outline-none active:translate-y-px"
                 >
-                  <a.icon className="size-5 text-primary" aria-hidden="true" />
+                  <a.icon className="size-[18px] text-muted-foreground" aria-hidden="true" />
                   {a.label}
                 </Link>
               ))}
@@ -446,7 +443,7 @@ export default async function DashboardPage({
             </div>
             {nextSession ? (
               <>
-                <p className="mt-1.5 text-2xl font-bold tracking-tight">{typeName.get(nextSession.classTypeId)}</p>
+                <p className="mt-1.5 text-2xl font-semibold">{typeName.get(nextSession.classTypeId)}</p>
                 <p className="mt-1 text-sm text-white/80">
                   {new Date(`${nextSession.sessionDate}T00:00:00Z`).toLocaleDateString("en-NG", {
                     weekday: "short",
@@ -498,7 +495,7 @@ export default async function DashboardPage({
 
           <div className="page-in" style={{ animationDelay: "200ms" }}>
             <div className="mb-2 flex items-center justify-between">
-              <h2 className="text-sm font-semibold">Recent payments</h2>
+              <h2 className="text-sm font-medium">Recent payments</h2>
               <Button asChild variant="ghost" size="sm">
                 <Link href="/dashboard/payments">View all</Link>
               </Button>
@@ -527,7 +524,7 @@ export default async function DashboardPage({
                       </p>
                     </div>
                     <div className="text-end">
-                      <p className="text-sm font-semibold tabular-nums">{formatNgn(pay.amountMinor)}</p>
+                      <p className="text-sm font-medium tabular-nums">{formatNgnWhole(pay.amountMinor)}</p>
                       <p
                         className={cn(
                           "flex items-center justify-end gap-1 text-caption",

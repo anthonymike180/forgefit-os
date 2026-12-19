@@ -57,10 +57,10 @@ export function SidebarNav({
       : pathname === href || pathname.startsWith(`${href}/`);
 
   return (
-    <nav aria-label="Staff" className="space-y-5">
+    <nav aria-label="Staff" className="space-y-6">
       {groups.map((group) => (
         <div key={group.label}>
-          <p className="mb-1.5 hidden px-3 text-[13px] text-muted-foreground lg:block">
+          <p className="mb-2 hidden px-3 text-label text-muted-foreground lg:block">
             {group.label}
           </p>
           <ul className="space-y-1">
@@ -77,7 +77,7 @@ export function SidebarNav({
                         aria-current={active ? "page" : undefined}
                         title={item.label}
                         className={cn(
-                          "flex min-h-10 items-center gap-3 rounded-xl px-3 py-2 text-sm transition-[background-color,color] duration-200",
+                          "flex min-h-9 items-center gap-3 rounded-xl px-3 py-2 text-sm transition-[background-color,color] duration-200",
                           active
                             ? "bg-primary font-semibold text-primary-foreground"
                             : "text-foreground/80 hover:bg-white/70 hover:text-foreground",
@@ -88,8 +88,8 @@ export function SidebarNav({
                         {typeof item.count === "number" && item.count > 0 ? (
                           <span
                             className={cn(
-                              "ms-auto hidden rounded-full px-2 py-0.5 text-[11px] font-bold tabular-nums lg:inline",
-                              active ? "bg-white/25 text-white" : "bg-primary/15 text-primary",
+                              "ms-auto hidden font-mono text-caption tabular-nums lg:inline",
+                              active ? "text-white/70" : "text-muted-foreground",
                             )}
                           >
                             {item.count}

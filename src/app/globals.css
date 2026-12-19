@@ -163,6 +163,7 @@
      mouse devices keep the denser desktop heights from utilities. */
   @media (pointer: coarse) {
     button,
+    a,
     [data-slot="button"],
     input,
     select,

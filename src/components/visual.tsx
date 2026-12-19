@@ -63,7 +63,7 @@ export function BarChart({
           return (
             <g key={i}>
               <line x1={padL} x2={width - padR} y1={y} y2={y} stroke="#E9F0E8" strokeWidth="1" />
-              <text x={padL - 8} y={y + 4} textAnchor="end" fontSize="12" fill="#68766A">
+              <text x={padL - 8} y={y + 4} textAnchor="end" fontSize="12" fill="#68766A" style={{ fontFamily: "var(--font-geist-mono), monospace" }}>
                 {compactAxis(Math.round(t), kind)}
               </text>
             </g>
@@ -90,8 +90,8 @@ export function BarChart({
                 y={y}
                 width={barW}
                 height={Math.max(barH, d.value > 0 ? 3 : 0)}
-                rx="7"
-                ry="7"
+                rx="3"
+                ry="3"
                 className="chart-bar"
                 style={{
                   animationDelay: `${i * 60}ms`,
@@ -104,7 +104,8 @@ export function BarChart({
                 textAnchor="middle"
                 fontSize="12"
                 fill={isMax ? "#14532D" : "#68766A"}
-                fontWeight={isMax ? 700 : 400}
+                style={{ fontFamily: "var(--font-geist-mono), monospace" }}
+                fontWeight={isMax ? 600 : 400}
               >
                 {d.label}
               </text>

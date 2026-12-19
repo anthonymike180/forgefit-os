@@ -22,7 +22,7 @@ export function StatCard({
       <p className="text-label text-muted-foreground">{label}</p>
       <p
         className={cn(
-          "mt-1 font-semibold whitespace-nowrap tabular-nums",
+          "mt-1 font-medium whitespace-nowrap tabular-nums",
           lead
             ? "text-[clamp(1.1rem,1.9vw,1.65rem)] leading-tight"
             : "text-2xl leading-tight",

@@ -180,7 +180,7 @@ export default async function DashboardLayout({
               <Input
                 name="q"
                 type="search"
-                placeholder="Search members by name, phone or code…"
+                placeholder="Search"
                 aria-label="Search members"
                 className="h-9 rounded-full border-transparent bg-white/80 ps-9 shadow-none"
               />
@@ -223,7 +223,7 @@ export default async function DashboardLayout({
 
           {/* White sheet inset on the tinted frame (framed-sheet shell) */}
           <div className="flex-1 overflow-hidden bg-card ring-1 ring-border md:mr-2 md:mb-2 md:rounded-[20px]">
-            <main className="page-in mx-auto w-full px-4 py-6 pb-24 sm:px-6 md:pb-6">
+            <main className="page-in mx-auto w-full max-w-[1600px] px-4 py-6 pb-24 sm:px-6 md:pb-6">
               {children}
             </main>
           </div>
