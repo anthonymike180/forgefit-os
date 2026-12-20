@@ -843,7 +843,7 @@ export async function freezeMembership(
     .limit(1);
   const allowance = plan?.freezeAllowanceDays ?? 0;
   if (m.freezeDaysUsed + days > allowance && !reason.trim())
-    throw new Error("Freeze exceeds the plan allowance — a manager reason is required");
+    throw new Error("Freeze exceeds the plan allowance. A manager reason is required.");
   const now = nowIso();
   const newEnds = addDays(m.endsOn, days);
   await db.transaction(async (tx) => {

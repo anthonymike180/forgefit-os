@@ -103,7 +103,7 @@ export default async function PaymentsPage({
             <div className="space-y-1">
               <Label htmlFor="planId">Plan (for membership payments)</Label>
               <NativeSelect id="planId" name="planId" className="h-9 w-full rounded-md border bg-background px-2 text-sm">
-                <option value="">— None —</option>
+                <option value="">None</option>
                 {planRows.map((pl) => (
                   <option key={pl.id} value={pl.id}>{pl.name} — {formatNgn(pl.priceMinor)}</option>
                 ))}
@@ -112,7 +112,7 @@ export default async function PaymentsPage({
             <div className="space-y-1">
               <Label htmlFor="ptPackageId">PT package awaiting payment</Label>
               <NativeSelect id="ptPackageId" name="ptPackageId" className="h-9 w-full rounded-md border bg-background px-2 text-sm">
-                <option value="">— None —</option>
+                <option value="">None</option>
                 {pendingPt.map((pkg) => (
                   <option key={pkg.id} value={pkg.id}>
                     {memberName.get(pkg.memberId) ?? "Member"} — {pkg.name} ({pkg.totalCredits} credits, {formatNgn(pkg.priceMinor)})
@@ -123,7 +123,7 @@ export default async function PaymentsPage({
             <div className="space-y-1">
               <Label htmlFor="retailProductId">Retail product + qty (for retail sales)</Label>
               <NativeSelect id="retailProductId" name="retailProductId" className="h-9 w-full rounded-md border bg-background px-2 text-sm">
-                <option value="">— None —</option>
+                <option value="">None</option>
                 {retailRows.map((r) => (
                   <option key={r.id} value={r.id}>{r.name} — {formatNgn(r.priceMinor)}</option>
                 ))}

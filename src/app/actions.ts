@@ -474,8 +474,8 @@ export async function bookClassAction(formData: FormData) {
     ok(
       dest,
       result.status === "confirmed"
-        ? "Booked — see you in class."
-        : "Class is full — you are on the waiting list (FIFO).",
+        ? "Booked. See you in class."
+        : "Class is full. You are on the waiting list (FIFO).",
     );
   } catch (e) {
     const p = await requirePrincipal().catch(() => null);
@@ -600,7 +600,7 @@ export async function completePtAction(formData: FormData) {
     fail(dest, e instanceof Error ? e.message : "Could not complete PT session");
   }
   revalidatePath(dest);
-  ok(dest, "PT session completed — 1 credit spent (ledger recorded).");
+  ok(dest, "PT session completed. 1 credit spent, recorded in the ledger.");
 }
 
 /* ---------------- Assessments ---------------- */

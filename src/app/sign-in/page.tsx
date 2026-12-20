@@ -49,11 +49,11 @@ export default function SignInPage() {
         </span>
         <div>
           <h2 className="text-display max-w-md font-bold tracking-tight">
-            Payments, check-ins and classes — without the paperwork.
+            Payments, check-ins and classes, without the paperwork
           </h2>
           <p className="mt-4 max-w-md leading-relaxed text-white/75">
             Memberships, verified NGN payments, QR check-in, classes, and
-            retention — one calm workspace for the whole team.
+            retention in one workspace for the whole team.
           </p>
         </div>
         <p className="text-caption text-white/60">

@@ -258,7 +258,7 @@ export default async function DashboardPage({
       valueClassName: pending.length > 0 ? "text-warning" : undefined,
       caption:
         pending.length > 0
-          ? `${formatNgnWhole(pending.reduce((s, x) => s + x.amountMinor, 0))} waiting — not revenue yet`
+          ? `${formatNgnWhole(pending.reduce((s, x) => s + x.amountMinor, 0))} pending, not revenue yet`
           : "Nothing waiting",
     },
     {
@@ -284,7 +284,7 @@ export default async function DashboardPage({
           <p className="mt-1 text-body text-muted-foreground">
             {findingParts.length > 0
               ? findingParts.join(" · ")
-              : "Everything is quiet today — no payments, expiries, or alerts need attention."}
+              : "Everything is quiet today. No payments, expiries, or alerts need attention."}
           </p>
         </div>
         <div className="flex gap-2">

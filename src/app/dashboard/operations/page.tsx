@@ -60,7 +60,7 @@ export default async function OperationsPage({
     <>
       <PageHeader
         title="Equipment & Retail Operations"
-        description="Track gym equipment faults and small retail stock. Stock is a ledger — it can never silently go negative, and adjustments need a reason."
+        description="Track gym equipment faults and small retail stock. Stock is a ledger. It can never silently go negative, and adjustments need a reason."
       />
       {await flash(searchParams)}
 

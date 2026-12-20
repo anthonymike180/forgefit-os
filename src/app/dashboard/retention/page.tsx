@@ -57,14 +57,14 @@ export default async function RetentionPage({
     <>
       <PageHeader
         title="Retention Alerts & Tasks"
-        description="Transparent rules-based flags — every alert shows the rule, threshold, and observed facts that caused it. No unexplained scores, no AI."
+        description="Transparent rules-based flags. Every alert shows the rule, threshold, and observed facts that caused it."
       />
       {await flash(searchParams)}
 
       <Panel title="Run evaluation now">
         <p className="mb-3 text-sm text-muted-foreground">
           Rules (defaults): expiring ≤14 days · dormant ≥21 days without check-in · freeze ending ≤7 days ·
-          PT credits expiring ≤14 days · payment pending ≥2 days. Re-running is safe — it will not duplicate open flags.
+          PT credits expiring ≤14 days · payment pending ≥2 days. Re-running it is safe, and it will not duplicate open flags.
         </p>
         {canEvaluate ? (
           <form action={evaluateRetentionAction}>

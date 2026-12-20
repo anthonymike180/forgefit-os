@@ -59,7 +59,7 @@ export default async function ClassesPage({
     <>
       <PageHeader
         title="Group Classes & Bookings"
-        description="Capacity is enforced safely — when a class fills, members join a first-come waiting list. Cancelling a confirmed seat promotes the earliest eligible person."
+        description="Capacity is enforced. When a class fills, members join a first-come waiting list. Cancelling a confirmed seat promotes the earliest eligible person."
       />
       {await flash(searchParams)}
 
@@ -91,7 +91,7 @@ export default async function ClassesPage({
               <div className="space-y-1">
                 <Label htmlFor="trainerId">Trainer</Label>
                 <NativeSelect id="trainerId" name="trainerId" className="h-9 w-full rounded-md border bg-background px-2 text-sm">
-                  <option value="">— None —</option>
+                  <option value="">None</option>
                   {trainerRows.map((t) => (
                     <option key={t.id} value={t.id}>{t.displayName}</option>
                   ))}

@@ -145,7 +145,7 @@ export default async function MembersPage({
             </div>
           </form>
           <p className="mt-3 text-xs text-muted-foreground">
-            Creating a member does not grant gym access — record and verify a payment for a plan to activate membership.
+            Creating a member does not grant gym access. Record and verify a payment for a plan to activate membership.
           </p>
         </Panel>
       ) : null}

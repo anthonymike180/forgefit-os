@@ -126,7 +126,7 @@ export default async function PortalPage({
         <p className="mt-1 text-body text-muted-foreground">
           {membership
             ? `${membership.planNameSnapshot} · ${eff.replaceAll("_", " ")} until ${membership.endsOn}${daysLeft !== null && daysLeft >= 0 ? ` (${daysLeft} days left)` : ""} · ${creditsLeft} PT credits left`
-            : "Your membership, payments, bookings, PT credits, and progress — only your own information is shown here."}
+            : "Your membership, payments, bookings, PT credits, and progress. Only your own information is shown here."}
         </p>
       </div>
       {await flash(searchParams)}
@@ -171,7 +171,7 @@ export default async function PortalPage({
               <img src={qrDataUrl} alt="Your gym check-in QR code" width={210} height={210} />
             </div>
             <p className="mt-3 text-center text-xs text-white/70">
-              Show this at the front desk. It refreshes often for safety — reload this page for a fresh code.
+              Show this at the front desk. It refreshes often for safety. Reload this page for a fresh code.
             </p>
           </div>
 
@@ -258,7 +258,7 @@ export default async function PortalPage({
           <Panel title="Your PT packages">
             {ptPkgs.length === 0 ? (
               <p className="text-sm text-muted-foreground">
-                No PT packages yet. Ask the front desk — credits appear here after your payment is verified.
+                No PT packages yet. Ask the front desk. Credits appear here after your payment is verified.
               </p>
             ) : (
               <ul className="divide-y divide-border">
@@ -278,7 +278,7 @@ export default async function PortalPage({
 
           <Panel title="Recent check-ins">
             {history.length === 0 ? (
-              <p className="text-sm text-muted-foreground">No check-ins yet — show your pass at the front desk.</p>
+              <p className="text-sm text-muted-foreground">No check-ins yet. Show your pass at the front desk.</p>
             ) : (
               <ul className="divide-y divide-border">
                 {history.slice(0, 5).map((h) => (
@@ -398,7 +398,7 @@ export default async function PortalPage({
 
         <Panel title="Your fitness progress">
           {myAssessments.length === 0 ? (
-            <EmptyState text="No assessments yet — your trainer will record one after your first session." />
+            <EmptyState text="No assessments yet. Your trainer will record one after your first session." />
           ) : (
             <>
               <div className="mb-3 flex items-center gap-3">

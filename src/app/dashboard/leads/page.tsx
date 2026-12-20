@@ -43,7 +43,7 @@ export default async function LeadsPage({
     <>
       <PageHeader
         title="Enquiries & Leads"
-        description="Capture enquiries, follow up, then convert to a member. Duplicate phones warn — they never merge silently."
+        description="Capture enquiries, follow up, then convert to a member. Duplicate phones trigger a warning. Leads are never merged automatically."
         action={
           <form action="/dashboard/leads" method="get" role="search" className="flex w-full gap-2 sm:w-auto">
             <Input

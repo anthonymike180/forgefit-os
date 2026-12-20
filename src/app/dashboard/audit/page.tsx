@@ -48,7 +48,7 @@ export default async function AuditPage({
     <>
       <PageHeader
         title="Audit Log"
-        description="Every payment verification, membership adjustment, credit/stock change, dismissal, and export — who did it, when, and why. Rows cannot be edited or deleted in this app."
+        description="Every payment verification, membership adjustment, credit/stock change, dismissal, and export: who did it, when, and why. Rows cannot be edited or deleted in this app."
       />
       {await flash(searchParams)}
       <Panel title={`Audit events (${scoped.length})`}>

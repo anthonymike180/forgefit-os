@@ -63,7 +63,7 @@ export default async function TrainersPage({
     <>
       <PageHeader
         title="Trainers & Personal Training"
-        description="Trainers only see their assigned clients. PT credits come from a ledger — completing a session spends exactly 1 credit, and expired packages cannot be spent."
+        description="Trainers only see their assigned clients. PT credits come from a ledger. Completing a session spends exactly 1 credit, and expired packages cannot be spent."
       />
       {await flash(searchParams)}
 

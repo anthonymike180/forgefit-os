@@ -87,7 +87,7 @@ export default async function ReportsPage({
     <>
       <PageHeader
         title="Reports & Business Intelligence"
-        description="Every number below is calculated live from database records. Revenue means verified payments (by verification) minus reversals — pending payments are shown separately and never counted as revenue."
+        description="Every number below is calculated live from database records. Revenue means verified payments (by verification) minus reversals. Pending payments are shown separately and never counted as revenue."
       />
       {await flash(searchParams)}
 
