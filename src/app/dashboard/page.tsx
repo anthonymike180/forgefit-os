@@ -287,18 +287,6 @@ export default async function DashboardPage({
               : "Everything is quiet today. No payments, expiries, or alerts need attention."}
           </p>
         </div>
-        <div className="flex gap-2">
-          <Button asChild variant="outline" className="bg-white">
-            <Link href="/dashboard/check-in">
-              <ScanLine aria-hidden="true" /> QR check-in
-            </Link>
-          </Button>
-          <Button asChild>
-            <Link href="/dashboard/payments">
-              <Plus aria-hidden="true" /> Record payment
-            </Link>
-          </Button>
-        </div>
       </div>
 
       <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_360px]">
