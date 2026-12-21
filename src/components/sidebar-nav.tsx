@@ -109,7 +109,9 @@ export function SidebarNav({
                         ) : null}
                       </Link>
                     </TooltipTrigger>
-                    <TooltipContent side="right">{item.label}</TooltipContent>
+                    <TooltipContent side="right" className="lg:hidden">
+                      {item.label}
+                    </TooltipContent>
                   </Tooltip>
                 </li>
               );
