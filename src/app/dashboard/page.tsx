@@ -289,11 +289,11 @@ export default async function DashboardPage({
         </div>
       </div>
 
-      <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_360px]">
+      <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(300px,360px)]">
         {/* Main column */}
         <div className="min-w-0 space-y-5">
           {/* KPI strip: one container split into equal cells */}
-          <div className="page-in grid grid-cols-2 gap-px overflow-hidden rounded-[20px] bg-border ring-1 ring-border 2xl:grid-cols-4">
+          <div className="page-in grid grid-cols-2 gap-px overflow-hidden rounded-[20px] bg-border ring-1 ring-border md:grid-cols-4 lg:grid-cols-2 2xl:grid-cols-4">
             {kpis.map((kpi) => (
               <StatCard
                 key={kpi.label}
@@ -343,7 +343,11 @@ export default async function DashboardPage({
               </div>
             </CardHeader>
             <CardContent className="px-3 pb-4">
-              <BarChart data={chartData} kind={metric === "checkins" ? "count" : "money"} height={280} />
+              <div className="overflow-x-auto">
+                <div className="min-w-[540px] sm:min-w-0">
+                  <BarChart data={chartData} kind={metric === "checkins" ? "count" : "money"} height={280} />
+                </div>
+              </div>
             </CardContent>
           </Card>
 
@@ -395,9 +399,9 @@ export default async function DashboardPage({
           </Card>
         </div>
 
-        {/* Right rail */}
-        <div className="space-y-5">
-          <div className="page-in" style={{ animationDelay: "80ms" }}>
+        {/* Right rail — two columns on tablet, stacked single column on desktop rail */}
+        <div className="space-y-5 md:grid md:grid-cols-2 md:gap-5 md:space-y-0 lg:block lg:space-y-5">
+          <div className="page-in md:col-span-2" style={{ animationDelay: "80ms" }}>
             <h2 className="mb-2 text-sm font-medium">Quick actions</h2>
             <div className="grid grid-cols-3 gap-2">
               {[

@@ -170,6 +170,11 @@
     textarea {
       min-height: 44px;
     }
+    button,
+    a,
+    [data-slot="button"] {
+      min-width: 44px;
+    }
   }
   @media (prefers-reduced-motion: reduce) {
     *,

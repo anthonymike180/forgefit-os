@@ -10,8 +10,10 @@ import {
   Dumbbell,
   HeartPulse,
   LayoutDashboard,
+  Menu,
   ScanLine,
   ScrollText,
+  Search,
   Target,
   Users,
   Wallet,
@@ -20,6 +22,16 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 
 export type NavItem = {
   href: string;
@@ -155,5 +167,89 @@ export function MobileBottomNav({ groups }: { groups: { label: string; items: Na
         );
       })}
     </nav>
+  );
+}
+
+/**
+ * Phone/tablet menu button for the top bar: full navigation (all 13 staff
+ * sections) plus member search, for viewports where the sidebar is hidden.
+ */
+export function MobileMenuButton({
+  groups,
+}: {
+  groups: { label: string; items: NavItem[] }[];
+}) {
+  const pathname = usePathname();
+  const isActive = (href: string) =>
+    href === "/dashboard"
+      ? pathname === "/dashboard"
+      : pathname === href || pathname.startsWith(`${href}/`);
+
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon"
+          aria-label="Open navigation menu"
+          className="bg-white/80"
+        >
+          <Menu aria-hidden="true" />
+        </Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent
+        align="start"
+        className="max-h-[75vh] w-72 overflow-y-auto"
+      >
+        <div className="p-2">
+          <form action="/dashboard/members" method="get" role="search" className="relative">
+            <Search
+              className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
+              aria-hidden="true"
+            />
+            <Input
+              name="q"
+              type="search"
+              placeholder="Search members"
+              aria-label="Search members"
+              className="h-10 rounded-full ps-9"
+            />
+          </form>
+        </div>
+        <DropdownMenuSeparator />
+        {groups.map((group) => (
+          <div key={group.label}>
+            <DropdownMenuLabel className="text-label text-muted-foreground">
+              {group.label}
+            </DropdownMenuLabel>
+            {group.items.map((item) => {
+              const Icon = ICONS[item.icon] ?? LayoutDashboard;
+              const active = isActive(item.href);
+              return (
+                <DropdownMenuItem
+                  key={item.href}
+                  asChild
+                  className={cn(
+                    "min-h-11 py-2.5",
+                    active && "bg-accent font-medium text-accent-foreground",
+                  )}
+                >
+                  <Link href={item.href} aria-current={active ? "page" : undefined}>
+                    <Icon aria-hidden="true" />
+                    {item.label}
+                    {typeof item.count === "number" && item.count > 0 ? (
+                      <span className="ms-auto font-mono text-caption text-muted-foreground tabular-nums">
+                        {item.count}
+                      </span>
+                    ) : null}
+                  </Link>
+                </DropdownMenuItem>
+              );
+            })}
+          </div>
+        ))}
+      </DropdownMenuContent>
+    </DropdownMenu>
   );
 }

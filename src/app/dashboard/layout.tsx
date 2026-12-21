@@ -20,7 +20,7 @@ import {
 } from "@/db/schema";
 import { signOutAction } from "@/app/actions";
 import { AvatarInitials } from "@/components/visual";
-import { MobileBottomNav, SidebarNav, type NavItem } from "@/components/sidebar-nav";
+import { MobileBottomNav, MobileMenuButton, SidebarNav, type NavItem } from "@/components/sidebar-nav";
 import { UserMenu } from "@/components/user-menu";
 import { FlashToaster } from "@/components/flash-toaster";
 import { Toaster } from "@/components/ui/sonner";
@@ -163,6 +163,9 @@ export default async function DashboardLayout({
         <div className="flex min-w-0 flex-1 flex-col">
           {/* Top bar on the tinted frame */}
           <header className="flex h-12 items-center gap-3 px-4">
+            <span className="md:hidden">
+              <MobileMenuButton groups={groups} />
+            </span>
             <Link href="/dashboard" className="flex items-center gap-2 md:hidden" aria-label="ForgeFit OS home">
               <span className="grid size-8 place-items-center rounded-lg bg-primary text-primary-foreground">
                 <Dumbbell className="size-4" aria-hidden="true" />
