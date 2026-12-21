@@ -19,7 +19,7 @@ import { authClient } from "@/lib/auth-client";
 export default function SignInPage() {
   const router = useRouter();
   const [email, setEmail] = useState("manager@forgefit.demo");
-  const [password, setPassword] = useState("ForgeFit123!");
+  const [password, setPassword] = useState("forgefit123");
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
 

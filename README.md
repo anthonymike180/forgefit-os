@@ -20,7 +20,7 @@ Open http://localhost:3000
 
 ## Demo accounts (fictional, local only)
 
-Password for every seeded user: `ForgeFit123!`
+Password for every seeded user: `forgefit123`
 
 | Email | Role |
 |---|---|
@@ -74,4 +74,4 @@ Deployed on Cloudflare Workers via the OpenNext adapter with a D1 database:
 - **Secrets:** `BETTER_AUTH_SECRET` and `BETTER_AUTH_URL` are set with `wrangler secret bulk` and are never committed. `.dev.vars` is for local preview only (gitignored).
 - **Redeploy:** `npm run deploy` (builds with OpenNext, then deploys). Preview locally with `npm run preview` against local D1. Apply migrations/seed with `npx wrangler d1 execute forgefit-os --local --file=...`.
 - **Windows note:** OpenNext’s bundler symlinks traced packages, which fails without symlink privilege. On the original dev machine `node_modules/@opennextjs/aws/dist/build/copyTracedFiles.js` carries a local junction/copy fallback patch (not committed); enabling Windows Developer Mode achieves the same without the patch.
-- **Passwords:** the online demo was seeded with fresh generated passwords (given to the owner privately). The `ForgeFit123!` password in older docs/seed only applies to the local database.
+- **Passwords:** the local and online demos currently share the seeded password `forgefit123`. Because this repository is public, anyone who finds the live URL can sign in with it — change these demo passwords before using real member data.

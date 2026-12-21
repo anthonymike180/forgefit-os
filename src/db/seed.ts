@@ -11,7 +11,7 @@ import { hashPassword } from "better-auth/crypto";
 import * as schema from "./schema";
 import { addDays, nowIso, todayInTz } from "../lib/core";
 
-const DEMO_PASSWORD = "ForgeFit123!";
+const DEMO_PASSWORD = "forgefit123";
 
 const client = createClient({
   url: process.env.DATABASE_URL ?? "file:./local.db",

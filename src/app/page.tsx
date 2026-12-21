@@ -76,7 +76,7 @@ export default async function HomePage() {
             <p className="text-sm text-muted-foreground">
               Password for all seeded users:{" "}
               <code className="rounded-md bg-secondary px-1.5 py-0.5 font-mono text-[13px] text-foreground">
-                ForgeFit123!
+                forgefit123
               </code>
             </p>
             <ul className="mt-3 divide-y divide-border">
