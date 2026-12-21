@@ -16,7 +16,8 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
 import { db } from "@/lib/db";
 import { addDays, diffDays, formatNgn, todayInTz } from "@/lib/core";
-import { getPrincipal, hasPermission } from "@/lib/principal";
+import { canAccessOverview, getPrincipal, hasPermission, staffHomePath } from "@/lib/principal";
+import { redirect } from "next/navigation";
 import {
   attendanceCheckins,
   classBookings,
@@ -60,6 +61,10 @@ export default async function DashboardPage({
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const p = (await getPrincipal())!;
+  // The full operations overview is Owner/Manager only. Other staff land
+  // on the workspace for their job (front desk check-in, finance payments,
+  // trainer sessions).
+  if (!canAccessOverview(p)) redirect(staffHomePath(p));
   const sp = await searchParams;
   const metric = sp.metric === "checkins" ? "checkins" : "revenue";
   const today = todayInTz(TZ);

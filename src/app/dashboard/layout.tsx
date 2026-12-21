@@ -12,7 +12,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { db } from "@/lib/db";
 import { todayInTz } from "@/lib/core";
-import { getPrincipal } from "@/lib/principal";
+import { getPrincipal, hasPermission } from "@/lib/principal";
 import {
   attendanceCheckins,
   branches,
@@ -74,7 +74,7 @@ export default async function DashboardLayout({
     year: "numeric",
   }).format(new Date());
 
-  const groups: { label: string; items: NavItem[] }[] = [
+  const ALL_GROUPS: { label: string; items: NavItem[] }[] = [
     {
       label: "Main",
       items: [
@@ -110,6 +110,38 @@ export default async function DashboardLayout({
     },
   ];
 
+  // Role-based navigation: staff only see the sections their job needs.
+  // The full Overview is Owner/Manager only; Finance has no front-desk
+  // workspaces (check-in/classes); Trainers have no leads/payments/reports.
+  const NAV_VISIBILITY: Record<string, string[]> = {
+    "/dashboard": ["org_owner", "branch_manager"],
+    "/dashboard/leads": ["org_owner", "branch_manager", "front_desk"],
+    "/dashboard/members": ["org_owner", "branch_manager", "front_desk", "finance"],
+    "/dashboard/plans": ["org_owner", "branch_manager", "front_desk", "trainer", "finance"],
+    "/dashboard/payments": ["org_owner", "branch_manager", "front_desk", "finance"],
+    "/dashboard/check-in": ["org_owner", "branch_manager", "front_desk", "trainer"],
+    "/dashboard/classes": ["org_owner", "branch_manager", "front_desk", "trainer"],
+    "/dashboard/trainers": ["org_owner", "branch_manager", "front_desk", "trainer", "finance"],
+    "/dashboard/assessments": ["org_owner", "branch_manager", "trainer"],
+    "/dashboard/retention": ["org_owner", "branch_manager", "front_desk", "trainer"],
+    "/dashboard/operations": ["org_owner", "branch_manager", "front_desk", "finance"],
+    "/dashboard/reports": ["org_owner", "branch_manager", "finance"],
+    "/dashboard/audit": ["org_owner", "branch_manager", "finance"],
+  };
+  const groups = ALL_GROUPS.map((g) => ({
+    ...g,
+    items: g.items.filter((item) =>
+      (NAV_VISIBILITY[item.href] ?? []).some((r) => principal.roleCodes.includes(r)),
+    ),
+  })).filter((g) => g.items.length > 0);
+  const showFrontDeskCard = principal.roleCodes.some((r) =>
+    ["org_owner", "branch_manager", "front_desk"].includes(r),
+  );
+  const canViewRetention = hasPermission(principal, "retention.read");
+  const canSearchMembers = principal.roleCodes.some((r) =>
+    ["org_owner", "branch_manager", "front_desk", "finance"].includes(r),
+  );
+
   return (
     <div className="min-h-screen bg-background">
       <div className="flex min-h-screen">
@@ -132,6 +164,7 @@ export default async function DashboardLayout({
           </div>
 
           <div className="mt-3 shrink-0 space-y-3">
+            {showFrontDeskCard ? (
             <div className="hidden rounded-[20px] bg-pass p-4 text-pass-foreground lg:block">
               <p className="text-sm font-semibold">Front desk today</p>
               <p className="mt-1 text-sm text-white/80 tabular-nums">
@@ -143,6 +176,7 @@ export default async function DashboardLayout({
                 </Link>
               </Button>
             </div>
+            ) : null}
             <div className="flex flex-col items-center gap-2 border-t border-border pt-3 lg:flex-row">
               <AvatarInitials name={principal.name} />
               <span className="hidden min-w-0 flex-1 leading-tight lg:block">
@@ -173,6 +207,7 @@ export default async function DashboardLayout({
               <span className="font-bold">ForgeFit OS</span>
             </Link>
 
+            {canSearchMembers ? (
             <form
               action="/dashboard/members"
               method="get"
@@ -188,9 +223,11 @@ export default async function DashboardLayout({
                 className="h-9 rounded-full border-transparent bg-white/80 ps-9 shadow-none"
               />
             </form>
+            ) : null}
 
             <div className="ms-auto flex items-center gap-2 sm:ms-0">
               <span className="hidden text-xs text-muted-foreground xl:block">{dateLabel}</span>
+              {canViewRetention ? (
               <Link
                 href="/dashboard/retention"
                 aria-label={`Retention alerts (${openFlags.length} open)`}
@@ -204,6 +241,7 @@ export default async function DashboardLayout({
                   </span>
                 ) : null}
               </Link>
+              ) : null}
               <span className="hidden md:block">
                 <UserMenu
                   name={principal.name}

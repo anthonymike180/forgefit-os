@@ -10,7 +10,8 @@ import {
 } from "@/components/ui/table";
 import { db } from "@/lib/db";
 import { formatNgn, todayInTz, diffDays } from "@/lib/core";
-import { getPrincipal, hasPermission } from "@/lib/principal";
+import { getPrincipal, hasPermission, staffHomePath } from "@/lib/principal";
+import { redirect } from "next/navigation";
 import {
   attendanceCheckins,
   classBookings,
@@ -33,6 +34,8 @@ export default async function ReportsPage({
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const p = (await getPrincipal())!;
+  if (!hasPermission(p, "reports.read_org") && !hasPermission(p, "reports.read_branch"))
+    redirect(staffHomePath(p));
   const org = p.organisationId;
   const today = todayInTz();
   const [payments, reversals, memberships, checkins, sessions, bookings, packages, ledger, flags, equipmentRows, leadRows, memberRows] =

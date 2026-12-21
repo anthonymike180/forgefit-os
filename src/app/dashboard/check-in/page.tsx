@@ -11,7 +11,8 @@ import {
 } from "@/components/ui/table";
 import { db } from "@/lib/db";
 import { todayInTz } from "@/lib/core";
-import { getPrincipal, hasPermission } from "@/lib/principal";
+import { getPrincipal, hasPermission, staffHomePath } from "@/lib/principal";
+import { redirect } from "next/navigation";
 import { attendanceCheckins, branches, members, user } from "@/db/schema";
 import { EmptyState, PageHeader, Panel, StatusBadge, flash } from "@/components/ui-helpers";
 import { checkInTokenAction, manualCheckInAction } from "@/app/actions";
@@ -24,6 +25,7 @@ export default async function CheckInPage({
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const p = (await getPrincipal())!;
+  if (!hasPermission(p, "attendance.checkin")) redirect(staffHomePath(p));
   const today = todayInTz();
   const [rows, memberRows, branchRows, userRows] = await Promise.all([
     db.select().from(attendanceCheckins).where(eq(attendanceCheckins.organisationId, p.organisationId)).orderBy(desc(attendanceCheckins.checkedInAt)),

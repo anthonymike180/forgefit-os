@@ -9,7 +9,8 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { db } from "@/lib/db";
-import { getPrincipal, hasPermission } from "@/lib/principal";
+import { getPrincipal, hasPermission, staffHomePath } from "@/lib/principal";
+import { redirect } from "next/navigation";
 import { members, retentionFlags, staffTasks, user } from "@/db/schema";
 import { EmptyState, PageHeader, Panel, StatusBadge, flash } from "@/components/ui-helpers";
 import { dismissRetentionAction, evaluateRetentionAction } from "@/app/actions";
@@ -41,6 +42,7 @@ export default async function RetentionPage({
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const p = (await getPrincipal())!;
+  if (!hasPermission(p, "retention.read")) redirect(staffHomePath(p));
   const [flags, memberRows, tasks, userRows] = await Promise.all([
     db.select().from(retentionFlags).where(eq(retentionFlags.organisationId, p.organisationId)).orderBy(desc(retentionFlags.evaluatedAt)),
     db.select().from(members).where(eq(members.organisationId, p.organisationId)),

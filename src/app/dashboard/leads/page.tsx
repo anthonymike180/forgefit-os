@@ -11,7 +11,8 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { db } from "@/lib/db";
-import { getPrincipal, hasPermission } from "@/lib/principal";
+import { getPrincipal, hasPermission, staffHomePath } from "@/lib/principal";
+import { redirect } from "next/navigation";
 import { branches, leads, members } from "@/db/schema";
 import { EmptyState, PageHeader, Panel, StatusBadge, flash } from "@/components/ui-helpers";
 import { convertLeadAction, createLeadAction, updateLeadStatusAction } from "@/app/actions";
@@ -24,6 +25,7 @@ export default async function LeadsPage({
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const p = (await getPrincipal())!;
+  if (!hasPermission(p, "leads.read")) redirect(staffHomePath(p));
   const [rows, branchRows, memberRows] = await Promise.all([
     db.select().from(leads).where(eq(leads.organisationId, p.organisationId)).orderBy(desc(leads.createdAt)),
     db.select().from(branches).where(eq(branches.organisationId, p.organisationId)),

@@ -12,7 +12,8 @@ import {
 } from "@/components/ui/table";
 import { db } from "@/lib/db";
 import { todayInTz } from "@/lib/core";
-import { getPrincipal, hasPermission, isOwner } from "@/lib/principal";
+import { getPrincipal, hasPermission, isOwner, staffHomePath } from "@/lib/principal";
+import { redirect } from "next/navigation";
 import {
   assessments,
   members,
@@ -30,6 +31,7 @@ export default async function AssessmentsPage({
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const p = (await getPrincipal())!;
+  if (!hasPermission(p, "assessments.read")) redirect(staffHomePath(p));
   const isTrainerOnly =
     p.roleCodes.includes("trainer") &&
     !p.roleCodes.includes("branch_manager") &&

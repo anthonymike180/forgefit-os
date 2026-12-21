@@ -4,7 +4,7 @@ import { ArrowRight, Dumbbell } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { getPrincipal } from "@/lib/principal";
+import { getPrincipal, staffHomePath } from "@/lib/principal";
 
 const DEMO_ACCOUNTS = [
   { email: "owner@forgefit.demo", role: "Organisation Owner" },
@@ -22,7 +22,7 @@ export default async function HomePage() {
       principal.memberId &&
       principal.roleCodes.length === 1 &&
       principal.roleCodes[0] === "member";
-    redirect(memberOnly ? "/portal" : "/dashboard");
+    redirect(memberOnly ? "/portal" : staffHomePath(principal));
   }
 
   return (

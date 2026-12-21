@@ -12,7 +12,8 @@ import {
 } from "@/components/ui/table";
 import { db } from "@/lib/db";
 import { todayInTz } from "@/lib/core";
-import { getPrincipal, hasPermission } from "@/lib/principal";
+import { getPrincipal, hasPermission, staffHomePath } from "@/lib/principal";
+import { redirect } from "next/navigation";
 import {
   branches,
   memberMemberships,
@@ -37,6 +38,13 @@ export default async function MembersPage({
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const p = (await getPrincipal())!;
+  // Trainers work from their assigned clients (Trainers/Assessments), not
+  // the full member directory.
+  if (
+    p.roleCodes.includes("trainer") &&
+    !p.roleCodes.some((r) => ["org_owner", "branch_manager", "front_desk", "finance"].includes(r))
+  )
+    redirect(staffHomePath(p));
   const today = todayInTz();
   const sp = await searchParams;
   const q = (typeof sp.q === "string" ? sp.q : "").trim().toLowerCase();

@@ -100,6 +100,26 @@ export function isOwner(p: Principal): boolean {
   return p.roleCodes.includes("org_owner");
 }
 
+/**
+ * Landing page for a staff user by role. Only Owner and Branch Manager
+ * get the full operations Overview; everyone else lands on the workspace
+ * their job starts in.
+ */
+export function staffHomePath(p: Principal): string {
+  if (p.roleCodes.includes("org_owner") || p.roleCodes.includes("branch_manager"))
+    return "/dashboard";
+  if (p.roleCodes.includes("front_desk")) return "/dashboard/check-in";
+  if (p.roleCodes.includes("finance")) return "/dashboard/payments";
+  if (p.roleCodes.includes("trainer")) return "/dashboard/trainers";
+  return "/dashboard/check-in";
+}
+
+export function canAccessOverview(p: Principal): boolean {
+  return (
+    p.roleCodes.includes("org_owner") || p.roleCodes.includes("branch_manager")
+  );
+}
+
 export function branchAllowed(p: Principal, branchId: string | null | undefined): boolean {
   if (!branchId) return false;
   if (isOwner(p) || p.roleCodes.includes("finance")) return true;

@@ -12,7 +12,8 @@ import {
 } from "@/components/ui/table";
 import { db } from "@/lib/db";
 import { formatNgn } from "@/lib/core";
-import { getPrincipal, hasPermission } from "@/lib/principal";
+import { getPrincipal, hasPermission, staffHomePath } from "@/lib/principal";
+import { redirect } from "next/navigation";
 import {
   branches,
   equipment,
@@ -38,6 +39,12 @@ export default async function OperationsPage({
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const p = (await getPrincipal())!;
+  // Equipment/retail operations are not part of a trainer-only workspace.
+  if (
+    p.roleCodes.includes("trainer") &&
+    !p.roleCodes.some((r) => ["org_owner", "branch_manager", "front_desk", "finance"].includes(r))
+  )
+    redirect(staffHomePath(p));
   const [equipmentRows, ticketRows, productRows, movements, branchRows, userRows] =
     await Promise.all([
       db.select().from(equipment).where(eq(equipment.organisationId, p.organisationId)).orderBy(asc(equipment.name)),
