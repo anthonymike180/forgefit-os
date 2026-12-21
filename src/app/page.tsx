@@ -7,12 +7,16 @@ import { Badge } from "@/components/ui/badge";
 import { getPrincipal, staffHomePath } from "@/lib/principal";
 
 const DEMO_ACCOUNTS = [
-  { email: "owner@forgefit.demo", role: "Organisation Owner" },
-  { email: "manager@forgefit.demo", role: "Branch Manager" },
-  { email: "frontdesk@forgefit.demo", role: "Front Desk" },
-  { email: "trainer@forgefit.demo", role: "Trainer (Coach Tunde)" },
-  { email: "finance@forgefit.demo", role: "Finance Officer" },
-  { email: "member@forgefit.demo", role: "Member (Adaeze Okafor)" },
+  { email: "owner@forgefit.demo", role: "Oreoluwa Adeyemi · Founder / Owner" },
+  { email: "manager@forgefit.demo", role: "Chiamaka Obi · Branch Manager, Lekki" },
+  { email: "manager2@forgefit.demo", role: "Emeka Nwachukwu · Branch Manager, Yaba" },
+  { email: "frontdesk@forgefit.demo", role: "Blessing Egwu · Front Desk Lead" },
+  { email: "frontdesk2@forgefit.demo", role: "Yusuf Abdullahi · Front Desk, Yaba" },
+  { email: "trainer@forgefit.demo", role: "Tunde Bello · Head Trainer (Coach Tunde)" },
+  { email: "trainer2@forgefit.demo", role: "Fatima Lawal · Trainer, Yoga & Mobility (Coach Fatima)" },
+  { email: "trainer3@forgefit.demo", role: "Chinedu Okonkwo · Trainer, Boxing & HIIT (Coach Chinedu)" },
+  { email: "finance@forgefit.demo", role: "Funke Adeleke · Finance Officer" },
+  { email: "member@forgefit.demo", role: "Adaeze Okafor · Member (FG-1001)" },
 ];
 
 export default async function HomePage() {
@@ -90,6 +94,14 @@ export default async function HomePage() {
                 </li>
               ))}
             </ul>
+            <p className="mt-4 text-sm text-muted-foreground">
+              The other 99 member accounts (FG-1002 to FG-1100) use the same
+              password with logins in the form{" "}
+              <code className="font-mono text-[13px] text-foreground">
+                firstname.lastname@forgefit.demo
+              </code>
+              .
+            </p>
             <p className="mt-4 border-t border-border pt-4 text-sm text-muted-foreground">
               Run <code className="font-mono text-[13px] text-foreground">npm run db:migrate</code>{" "}
               then <code className="font-mono text-[13px] text-foreground">npm run db:seed</code>{" "}
