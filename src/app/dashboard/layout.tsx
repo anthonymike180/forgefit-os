@@ -143,7 +143,7 @@ export default async function DashboardLayout({
                 </Link>
               </Button>
             </div>
-            <div className="flex items-center gap-2 border-t border-border pt-3">
+            <div className="flex flex-col items-center gap-2 border-t border-border pt-3 lg:flex-row">
               <AvatarInitials name={principal.name} />
               <span className="hidden min-w-0 flex-1 leading-tight lg:block">
                 <span className="block truncate text-sm font-medium">{principal.name}</span>
@@ -151,7 +151,7 @@ export default async function DashboardLayout({
                   {principal.roleCodes.join(", ")}
                 </span>
               </span>
-              <form action={signOutAction} className="ms-auto lg:ms-0">
+              <form action={signOutAction} className="lg:ms-0">
                 <Button type="submit" variant="ghost" size="icon" title="Sign out" aria-label="Sign out">
                   <LogOut aria-hidden="true" />
                 </Button>
