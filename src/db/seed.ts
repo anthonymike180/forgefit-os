@@ -1101,6 +1101,16 @@ async function main() {
     rejectedReason: p.rejectedReason, externalReference: p.externalReference,
     proofNote: null, createdAt: p.recordedAt, updatedAt: p.verifiedAt ?? p.recordedAt,
   }));
+  // Profile label must agree with the simulated membership: a member whose
+  // paid period is still current is "active" even if their churn persona
+  // was assigned an inactive profile earlier (e.g. Adaeze Okafor).
+  for (const m of members) {
+    if (m.status !== "expired" && m.profileStatus !== "active") {
+      m.profileStatus = "active";
+      await db.update(schema.members).set({ status: "active" }).where(eq(schema.members.id, m.id));
+    }
+  }
+
   // FK-safe order: memberships / PT packages / retail products first with
   // their circular payment links nulled, payments next, then backfill.
   await insertMany(schema.memberMemberships, membershipRows.map((r) => ({ ...r, sourcePaymentId: null })));

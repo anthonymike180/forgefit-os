@@ -8,7 +8,8 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { db } from "@/lib/db";
-import { getPrincipal, hasPermission } from "@/lib/principal";
+import { getPrincipal, hasPermission, staffHomePath } from "@/lib/principal";
+import { redirect } from "next/navigation";
 import { auditLogs, members, user } from "@/db/schema";
 import { EmptyState, PageHeader, Panel, flash } from "@/components/ui-helpers";
 
@@ -18,20 +19,7 @@ export default async function AuditPage({
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const p = (await getPrincipal())!;
-  const canRead = hasPermission(p, "audit.read");
-
-  if (!canRead) {
-    return (
-      <>
-        <PageHeader title="Audit Log" description="Append-only record of sensitive actions." />
-        <Panel title="Access denied">
-          <p className="text-sm text-muted-foreground">
-            Your role cannot view the audit log. Owners, branch managers (branch scope), and finance can.
-          </p>
-        </Panel>
-      </>
-    );
-  }
+  if (!hasPermission(p, "audit.read")) redirect(staffHomePath(p));
 
   const [rows, userRows, memberRows] = await Promise.all([
     db.select().from(auditLogs).where(eq(auditLogs.organisationId, p.organisationId)).orderBy(desc(auditLogs.createdAt)),

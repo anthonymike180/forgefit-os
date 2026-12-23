@@ -61,6 +61,19 @@ function ok(path: string, message: string): never {
   redirect(`${path}?message=${encodeURIComponent(message)}`);
 }
 
+/**
+ * redirect() (used by ok/fail above) works by THROWING a special
+ * NEXT_REDIRECT error. Action bodies call ok/fail inside try/catch, so
+ * without this guard the catch swallows the redirect and re-fails with
+ * the literal message "NEXT_REDIRECT" — users then see no (or a gibberish)
+ * toast. Every action catch must call this first.
+ */
+function rethrowIfRedirect(e: unknown): void {
+  const digest = (e as { digest?: unknown } | null | undefined)?.digest;
+  if (typeof digest === "string" && digest.startsWith("NEXT_REDIRECT")) throw e;
+  if (e instanceof Error && e.message.startsWith("NEXT_REDIRECT")) throw e;
+}
+
 export async function signOutAction() {
   await getAuth().api.signOut({ headers: await headers() });
   redirect("/sign-in");
@@ -95,6 +108,7 @@ export async function createLeadAction(formData: FormData) {
       updatedAt: nowIso(),
     });
   } catch (e) {
+    rethrowIfRedirect(e);
     fail(dest, e instanceof Error ? e.message : "Could not create lead");
   }
   revalidatePath(dest);
@@ -119,6 +133,7 @@ export async function updateLeadStatusAction(formData: FormData) {
       })
       .where(and(eq(leads.id, leadId), eq(leads.organisationId, p.organisationId)));
   } catch (e) {
+    rethrowIfRedirect(e);
     fail(dest, e instanceof Error ? e.message : "Could not update lead");
   }
   revalidatePath(dest);
@@ -130,6 +145,7 @@ export async function convertLeadAction(formData: FormData) {
     const p = await requirePrincipal();
     await convertLead(p, str(formData, "leadId"));
   } catch (e) {
+    rethrowIfRedirect(e);
     fail("/dashboard/leads", e instanceof Error ? e.message : "Conversion failed");
   }
   revalidatePath("/dashboard/leads");
@@ -170,6 +186,7 @@ export async function createMemberAction(formData: FormData) {
       updatedAt: nowIso(),
     });
   } catch (e) {
+    rethrowIfRedirect(e);
     fail(dest, e instanceof Error ? e.message : "Could not create member");
   }
   revalidatePath(dest);
@@ -195,6 +212,7 @@ export async function setMemberStatusAction(formData: FormData) {
       after: { status },
     });
   } catch (e) {
+    rethrowIfRedirect(e);
     fail(dest, e instanceof Error ? e.message : "Could not update member status");
   }
   revalidatePath(dest);
@@ -229,6 +247,7 @@ export async function createPlanAction(formData: FormData) {
       updatedAt: nowIso(),
     });
   } catch (e) {
+    rethrowIfRedirect(e);
     fail(dest, e instanceof Error ? e.message : "Could not create plan");
   }
   revalidatePath(dest);
@@ -246,6 +265,7 @@ export async function freezeMembershipAction(formData: FormData) {
       str(formData, "reason"),
     );
   } catch (e) {
+    rethrowIfRedirect(e);
     fail(dest, e instanceof Error ? e.message : "Freeze failed");
   }
   revalidatePath(dest);
@@ -258,6 +278,7 @@ export async function unfreezeMembershipAction(formData: FormData) {
     const p = await requirePrincipal();
     await unfreezeMembership(p, str(formData, "membershipId"), str(formData, "reason"));
   } catch (e) {
+    rethrowIfRedirect(e);
     fail(dest, e instanceof Error ? e.message : "Unfreeze failed");
   }
   revalidatePath(dest);
@@ -275,6 +296,7 @@ export async function extendMembershipAction(formData: FormData) {
       str(formData, "reason"),
     );
   } catch (e) {
+    rethrowIfRedirect(e);
     fail(dest, e instanceof Error ? e.message : "Extension failed");
   }
   revalidatePath(dest);
@@ -321,6 +343,7 @@ export async function recordPaymentAction(formData: FormData) {
       updatedAt: nowIso(),
     });
   } catch (e) {
+    rethrowIfRedirect(e);
     fail(dest, e instanceof Error ? e.message : "Could not record payment");
   }
   revalidatePath(dest);
@@ -343,6 +366,7 @@ export async function verifyPaymentAction(formData: FormData) {
     revalidatePath("/dashboard/reports");
     ok(dest, `Payment verified. Receipt ${result.receiptNumber} issued.`);
   } catch (e) {
+    rethrowIfRedirect(e);
     fail(dest, e instanceof Error ? e.message : "Verification failed");
   }
 }
@@ -377,6 +401,7 @@ export async function rejectPaymentAction(formData: FormData) {
       reason,
     });
   } catch (e) {
+    rethrowIfRedirect(e);
     fail(dest, e instanceof Error ? e.message : "Rejection failed");
   }
   revalidatePath(dest);
@@ -394,6 +419,7 @@ export async function checkInTokenAction(formData: FormData) {
     if (!result.allowed) fail(dest, `Denied: ${result.reason.replaceAll("_", " ")}`);
     ok(dest, `Allowed: ${result.memberName ?? "member"} checked in.`);
   } catch (e) {
+    rethrowIfRedirect(e);
     fail(dest, e instanceof Error ? e.message : "Check-in failed");
   }
 }
@@ -407,6 +433,7 @@ export async function manualCheckInAction(formData: FormData) {
     if (!result.allowed) fail(dest, `Denied: ${result.reason.replaceAll("_", " ")}`);
     ok(dest, `Manual check-in allowed: ${result.memberName ?? "member"}.`);
   } catch (e) {
+    rethrowIfRedirect(e);
     fail(dest, e instanceof Error ? e.message : "Manual check-in failed");
   }
 }
@@ -427,6 +454,7 @@ export async function createClassTypeAction(formData: FormData) {
       isActive: true,
     });
   } catch (e) {
+    rethrowIfRedirect(e);
     fail(dest, e instanceof Error ? e.message : "Could not create class type");
   }
   revalidatePath(dest);
@@ -458,6 +486,7 @@ export async function createSessionAction(formData: FormData) {
       bookedCountCache: 0,
     });
   } catch (e) {
+    rethrowIfRedirect(e);
     fail(dest, e instanceof Error ? e.message : "Could not create session");
   }
   revalidatePath(dest);
@@ -478,6 +507,7 @@ export async function bookClassAction(formData: FormData) {
         : "Class is full. You are on the waiting list (FIFO).",
     );
   } catch (e) {
+    rethrowIfRedirect(e);
     const p = await requirePrincipal().catch(() => null);
     fail(
       p?.memberId ? "/portal" : "/dashboard/classes",
@@ -495,6 +525,7 @@ export async function cancelBookingAction(formData: FormData) {
     revalidatePath("/dashboard/classes");
     ok(dest, "Booking cancelled. If a seat opened, the waitlist was promoted in order.");
   } catch (e) {
+    rethrowIfRedirect(e);
     const p = await requirePrincipal().catch(() => null);
     fail(
       p?.memberId ? "/portal" : "/dashboard/classes",
@@ -527,6 +558,7 @@ export async function createTrainerAction(formData: FormData) {
       updatedAt: nowIso(),
     });
   } catch (e) {
+    rethrowIfRedirect(e);
     fail(dest, e instanceof Error ? e.message : "Could not create trainer profile");
   }
   revalidatePath(dest);
@@ -548,6 +580,7 @@ export async function assignTrainerAction(formData: FormData) {
       endsAt: null,
     });
   } catch (e) {
+    rethrowIfRedirect(e);
     fail(dest, e instanceof Error ? e.message : "Assignment failed (member may already be assigned to this trainer)");
   }
   revalidatePath(dest);
@@ -585,6 +618,7 @@ export async function createPtPackageAction(formData: FormData) {
       updatedAt: nowIso(),
     });
   } catch (e) {
+    rethrowIfRedirect(e);
     fail(dest, e instanceof Error ? e.message : "Could not create PT package");
   }
   revalidatePath(dest);
@@ -597,6 +631,7 @@ export async function completePtAction(formData: FormData) {
     const p = await requirePrincipal();
     await completePtSession(p, str(formData, "ptPackageId"), optStr(formData, "notes") ?? undefined);
   } catch (e) {
+    rethrowIfRedirect(e);
     fail(dest, e instanceof Error ? e.message : "Could not complete PT session");
   }
   revalidatePath(dest);
@@ -635,6 +670,7 @@ export async function createAssessmentAction(formData: FormData) {
       updatedAt: nowIso(),
     });
   } catch (e) {
+    rethrowIfRedirect(e);
     fail(dest, e instanceof Error ? e.message : "Could not save assessment");
   }
   revalidatePath(dest);
@@ -652,6 +688,7 @@ export async function evaluateRetentionAction() {
     revalidatePath(dest);
     ok(dest, `Retention evaluated: ${result.created} new flag(s), ${result.resolved} resolved.`);
   } catch (e) {
+    rethrowIfRedirect(e);
     fail(dest, e instanceof Error ? e.message : "Evaluation failed");
   }
 }
@@ -679,6 +716,7 @@ export async function dismissRetentionAction(formData: FormData) {
       reason,
     });
   } catch (e) {
+    rethrowIfRedirect(e);
     fail(dest, e instanceof Error ? e.message : "Dismissal failed");
   }
   revalidatePath(dest);
@@ -702,6 +740,7 @@ export async function createEquipmentAction(formData: FormData) {
       status: "in_service",
     });
   } catch (e) {
+    rethrowIfRedirect(e);
     fail(dest, e instanceof Error ? e.message : "Could not add equipment");
   }
   revalidatePath(dest);
@@ -728,6 +767,7 @@ export async function createTicketAction(formData: FormData) {
       updatedAt: nowIso(),
     });
   } catch (e) {
+    rethrowIfRedirect(e);
     fail(dest, e instanceof Error ? e.message : "Could not open ticket");
   }
   revalidatePath(dest);
@@ -751,6 +791,7 @@ export async function updateTicketAction(formData: FormData) {
       await db.update(equipment).set({ status: "in_service" }).where(eq(equipment.id, ticket.equipmentId));
     }
   } catch (e) {
+    rethrowIfRedirect(e);
     fail(dest, e instanceof Error ? e.message : "Could not update ticket");
   }
   revalidatePath(dest);
@@ -775,6 +816,7 @@ export async function createRetailAction(formData: FormData) {
       isActive: true,
     });
   } catch (e) {
+    rethrowIfRedirect(e);
     fail(dest, e instanceof Error ? e.message : "Could not create product (SKU may already exist at this branch)");
   }
   revalidatePath(dest);
@@ -819,6 +861,7 @@ export async function adjustInventoryAction(formData: FormData) {
       });
     });
   } catch (e) {
+    rethrowIfRedirect(e);
     fail(dest, e instanceof Error ? e.message : "Stock adjustment failed");
   }
   revalidatePath(dest);

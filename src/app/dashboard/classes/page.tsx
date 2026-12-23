@@ -12,7 +12,8 @@ import {
 } from "@/components/ui/table";
 import { db } from "@/lib/db";
 import { todayInTz } from "@/lib/core";
-import { getPrincipal, hasPermission } from "@/lib/principal";
+import { getPrincipal, hasPermission, staffHomePath } from "@/lib/principal";
+import { redirect } from "next/navigation";
 import {
   branches,
   classBookings,
@@ -38,6 +39,7 @@ export default async function ClassesPage({
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const p = (await getPrincipal())!;
+  if (!hasPermission(p, "classes.read")) redirect(staffHomePath(p));
   const today = todayInTz();
   const [types, sessions, bookings, memberRows, trainerRows, branchRows] =
     await Promise.all([

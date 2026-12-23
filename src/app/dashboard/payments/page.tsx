@@ -1,4 +1,4 @@
-import { desc, eq } from "drizzle-orm";
+import { and, count, desc, eq } from "drizzle-orm";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -48,22 +48,89 @@ export default async function PaymentsPage({
 }) {
   const p = (await getPrincipal())!;
   if (!hasPermission(p, "payments.read")) redirect(staffHomePath(p));
-  const [payments, memberRows, planRows, ptRows, retailRows, receiptRows, userRows] =
-    await Promise.all([
-      db.select().from(paymentRecords).where(eq(paymentRecords.organisationId, p.organisationId)).orderBy(desc(paymentRecords.recordedAt)),
-      db.select().from(members).where(eq(members.organisationId, p.organisationId)),
-      db.select().from(membershipPlans).where(eq(membershipPlans.organisationId, p.organisationId)),
-      db.select().from(ptPackages).where(eq(ptPackages.organisationId, p.organisationId)),
-      db.select().from(retailProducts).where(eq(retailProducts.organisationId, p.organisationId)),
-      db.select().from(receipts).where(eq(receipts.organisationId, p.organisationId)).orderBy(desc(receipts.issuedAt)),
-      db.select().from(user),
-    ]);
+  const sp = await searchParams;
+  const PAGE_SIZE = 50;
+  const parsePage = (v: string | string[] | undefined) => {
+    const n = Number(Array.isArray(v) ? v[0] : v);
+    return Number.isInteger(n) && n >= 1 ? n : 1;
+  };
+  const paymentsPage = parsePage(sp.paymentsPage);
+  const receiptsPage = parsePage(sp.receiptsPage);
+  const orgWhere = eq(paymentRecords.organisationId, p.organisationId);
+  const [
+    pending,
+    payments,
+    paymentsTotalRows,
+    receiptRows,
+    receiptsTotalRows,
+    memberRows,
+    planRows,
+    ptRows,
+    retailRows,
+    userRows,
+  ] = await Promise.all([
+    db
+      .select()
+      .from(paymentRecords)
+      .where(and(orgWhere, eq(paymentRecords.status, "pending_verification")))
+      .orderBy(desc(paymentRecords.recordedAt)),
+    db
+      .select()
+      .from(paymentRecords)
+      .where(orgWhere)
+      .orderBy(desc(paymentRecords.recordedAt))
+      .limit(PAGE_SIZE)
+      .offset((paymentsPage - 1) * PAGE_SIZE),
+    db.select({ value: count() }).from(paymentRecords).where(orgWhere),
+    db
+      .select({ receipt: receipts, amountMinor: paymentRecords.amountMinor, memberId: paymentRecords.memberId })
+      .from(receipts)
+      .innerJoin(paymentRecords, eq(receipts.paymentId, paymentRecords.id))
+      .where(eq(receipts.organisationId, p.organisationId))
+      .orderBy(desc(receipts.issuedAt))
+      .limit(PAGE_SIZE)
+      .offset((receiptsPage - 1) * PAGE_SIZE),
+    db.select({ value: count() }).from(receipts).where(eq(receipts.organisationId, p.organisationId)),
+    db.select().from(members).where(eq(members.organisationId, p.organisationId)),
+    db.select().from(membershipPlans).where(eq(membershipPlans.organisationId, p.organisationId)),
+    db.select().from(ptPackages).where(eq(ptPackages.organisationId, p.organisationId)),
+    db.select().from(retailProducts).where(eq(retailProducts.organisationId, p.organisationId)),
+    db.select().from(user),
+  ]);
+  const paymentsTotal = paymentsTotalRows[0]?.value ?? 0;
+  const receiptsTotal = receiptsTotalRows[0]?.value ?? 0;
+  const paymentsPages = Math.max(1, Math.ceil(paymentsTotal / PAGE_SIZE));
+  const receiptsPages = Math.max(1, Math.ceil(receiptsTotal / PAGE_SIZE));
   const memberName = new Map(memberRows.map((m) => [m.id, `${m.fullName} (${m.memberCode})`]));
   const userName = new Map(userRows.map((u) => [u.id, u.name]));
   const canRecord = hasPermission(p, "payments.record");
   const canVerify = hasPermission(p, "payments.verify");
-  const pending = payments.filter((x) => x.status === "pending_verification");
   const pendingPt = ptRows.filter((x) => x.status === "pending_payment");
+  const pagerLink = (param: "paymentsPage" | "receiptsPage", page: number) => {
+    const params = new URLSearchParams();
+    const pp = param === "paymentsPage" ? page : paymentsPage;
+    const rp = param === "receiptsPage" ? page : receiptsPage;
+    if (pp > 1) params.set("paymentsPage", String(pp));
+    if (rp > 1) params.set("receiptsPage", String(rp));
+    const qs = params.toString();
+    return qs ? `?${qs}` : "/dashboard/payments";
+  };
+  const pager = (param: "paymentsPage" | "receiptsPage", page: number, pages: number, total: number) => (
+    <div className="mt-4 flex flex-wrap items-center justify-between gap-2 text-sm text-muted-foreground">
+      <span>
+        Showing {total === 0 ? 0 : (page - 1) * PAGE_SIZE + 1}–{Math.min(page * PAGE_SIZE, total)} of {total}
+      </span>
+      <div className="flex items-center gap-2">
+        <Button asChild size="sm" variant="outline" disabled={page <= 1}>
+          <a href={pagerLink(param, page - 1)} aria-disabled={page <= 1}>Previous</a>
+        </Button>
+        <span>Page {page} of {pages}</span>
+        <Button asChild size="sm" variant="outline" disabled={page >= pages}>
+          <a href={pagerLink(param, page + 1)} aria-disabled={page >= pages}>Next</a>
+        </Button>
+      </div>
+    </div>
+  );
 
   return (
     <>
@@ -165,7 +232,7 @@ export default async function PaymentsPage({
       <span id="pending" className="block scroll-mt-24" aria-hidden="true" />
       <Panel title={`Pending verification (${pending.length})`}>
         {pending.length === 0 ? (
-          <EmptyState text="Nothing pending. Record a payment above (try the seeded Ngozi Eze payment as Finance to verify it)." />
+          <EmptyState text="Nothing pending. Record a payment above, then verify it here as Finance (the recorder cannot verify their own payment)." />
         ) : (
           <div className="space-y-3">
             {pending.map((pay) => (
@@ -216,7 +283,7 @@ export default async function PaymentsPage({
         )}
       </Panel>
 
-      <Panel title={`All payments (${payments.length})`}>
+      <Panel title={`All payments (${paymentsTotal})`}>
         {payments.length === 0 ? (
           <EmptyState text="No payments recorded yet." />
         ) : (
@@ -251,9 +318,10 @@ export default async function PaymentsPage({
             </Table>
           </div>
         )}
+        {pager("paymentsPage", paymentsPage, paymentsPages, paymentsTotal)}
       </Panel>
 
-      <Panel title={`Receipts (${receiptRows.length})`}>
+      <Panel title={`Receipts (${receiptsTotal})`}>
         {receiptRows.length === 0 ? (
           <EmptyState text="No receipts yet — verify a payment to issue one." />
         ) : (
@@ -268,21 +336,19 @@ export default async function PaymentsPage({
               </TableRow>
             </TableHeader>
             <TableBody>
-              {receiptRows.map((r) => {
-                const pay = payments.find((x) => x.id === r.paymentId);
-                return (
-                  <TableRow key={r.id}>
-                    <TableCell>{r.receiptNumber}</TableCell>
-                    <TableCell>{pay ? memberName.get(pay.memberId) : "—"}</TableCell>
-                    <TableCell className="text-right font-medium">{pay ? formatNgn(pay.amountMinor) : "—"}</TableCell>
-                    <TableCell className="hidden md:table-cell">{userName.get(r.issuedBy) ?? "—"}</TableCell>
-                    <TableCell className="hidden md:table-cell">{new Date(r.issuedAt).toLocaleString()}</TableCell>
-                  </TableRow>
-                );
-              })}
+              {receiptRows.map((r) => (
+                <TableRow key={r.receipt.id}>
+                  <TableCell>{r.receipt.receiptNumber}</TableCell>
+                  <TableCell>{memberName.get(r.memberId) ?? "—"}</TableCell>
+                  <TableCell className="text-right font-medium">{formatNgn(r.amountMinor)}</TableCell>
+                  <TableCell className="hidden md:table-cell">{userName.get(r.receipt.issuedBy) ?? "—"}</TableCell>
+                  <TableCell className="hidden md:table-cell">{new Date(r.receipt.issuedAt).toLocaleString()}</TableCell>
+                </TableRow>
+              ))}
             </TableBody>
           </Table>
         )}
+        {pager("receiptsPage", receiptsPage, receiptsPages, receiptsTotal)}
       </Panel>
     </>
   );

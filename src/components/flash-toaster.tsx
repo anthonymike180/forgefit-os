@@ -1,26 +1,38 @@
 "use client";
 
-import { useEffect } from "react";
+import { Suspense, useEffect } from "react";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { toast } from "sonner";
 
 /**
- * Bridges the existing redirect-with-?message/?error= Server Action
- * pattern to toast notifications: reads the query params once on mount,
- * fires a deduped toast, then strips the params from the URL so a
- * refresh does not re-toast. Server-rendered flash banners were removed
- * in favour of this (see ui-helpers `flash`).
+ * Bridges the redirect-with-?message/?error= Server Action pattern to
+ * toasts. Runs whenever the URL's search params change (not just on
+ * mount), because same-page form submissions redirect back to the same
+ * path with new params without remounting the layout. Fires a deduped
+ * toast (stable id), then clears the params through the router so a
+ * refresh cannot re-toast and a repeated identical message still fires.
  */
-export function FlashToaster() {
+function FlashToasterInner() {
+  const searchParams = useSearchParams();
+  const pathname = usePathname();
+  const router = useRouter();
+  const message = searchParams.get("message");
+  const error = searchParams.get("error");
+
   useEffect(() => {
-    const url = new URL(window.location.href);
-    const message = url.searchParams.get("message");
-    const error = url.searchParams.get("error");
     if (!message && !error) return;
     if (message) toast.success(message, { id: `flash:${message}` });
     if (error) toast.error(error, { id: `flash:${error}` });
-    url.searchParams.delete("message");
-    url.searchParams.delete("error");
-    window.history.replaceState({}, "", `${url.pathname}${url.search}${url.hash}`);
-  }, []);
+    if (pathname) router.replace(pathname, { scroll: false });
+  }, [message, error, pathname, router]);
+
   return null;
+}
+
+export function FlashToaster() {
+  return (
+    <Suspense fallback={null}>
+      <FlashToasterInner />
+    </Suspense>
+  );
 }
