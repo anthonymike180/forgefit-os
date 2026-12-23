@@ -112,7 +112,15 @@ export default async function HomePage() {
       </main>
 
       <footer className="px-5 py-6 text-center text-caption text-muted-foreground">
-        ASYNEX DIGITAL · Local demo · Prices in Nigerian Naira (₦)
+        Built by{" "}
+        <a
+          href="https://www.asynexdigital.com"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="font-medium underline-offset-4 hover:text-foreground hover:underline"
+        >
+          ASYNEX DIGITAL
+        </a>
       </footer>
     </div>
   );

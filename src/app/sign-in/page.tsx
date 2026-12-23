@@ -57,7 +57,15 @@ export default function SignInPage() {
           </p>
         </div>
         <p className="text-caption text-white/60">
-          ASYNEX DIGITAL · Local demo · Prices in Nigerian Naira (₦)
+          Built by{" "}
+          <a
+            href="https://www.asynexdigital.com"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="font-medium text-white/80 underline-offset-4 hover:text-white hover:underline"
+          >
+            ASYNEX DIGITAL
+          </a>
         </p>
       </aside>
 
