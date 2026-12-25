@@ -8,7 +8,7 @@
  */
 "use client";
 
-import { useId, useState } from "react";
+import { useState } from "react";
 
 export type BarDatum = {
   label: string;
@@ -35,7 +35,6 @@ export function BarChart({
   kind?: "money" | "count";
   height?: number;
 }) {
-  const uid = useId().replace(/[^a-zA-Z0-9]/g, "");
   const [selected, setSelected] = useState<number | null>(null);
   const [hovered, setHovered] = useState<number | null>(null);
   const [suppressHover, setSuppressHover] = useState(false);
@@ -64,8 +63,11 @@ export function BarChart({
   const slot = plotW / Math.max(data.length, 1);
   const barW = Math.min(44, slot * 0.55);
   const maxIndex = data.reduce((best, d, i) => (d.value > data[best].value ? i : best), 0);
+  // Only the clicked/hovered bar is highlighted; by default the last
+  // (most recent) bar — December in the 12M view — is highlighted.
+  const lastIndex = data.length > 0 ? data.length - 1 : null;
   const activeIndex =
-    selected ?? (suppressHover ? null : hovered) ?? (data[maxIndex] && data[maxIndex].value > 0 ? maxIndex : null);
+    selected ?? (suppressHover ? null : hovered) ?? (lastIndex !== null && data[lastIndex].value > 0 ? lastIndex : null);
 
   return (
     <div className="relative">
@@ -98,12 +100,11 @@ export function BarChart({
           const barH = max === 0 ? 0 : (d.value / niceMax) * plotH;
           const x = padL + slot * i + (slot - barW) / 2;
           const y = padT + plotH - barH;
-          const isMax = i === maxIndex && d.value > 0;
-          const isActive = i === activeIndex;
+          const isActive = i === activeIndex && d.value > 0;
           return (
             <g
               key={`${d.label}-${i}`}
-              className="cursor-pointer"
+              className="cursor-pointer outline-none [&:focus-visible]:outline-none"
               role="button"
               tabIndex={0}
               aria-label={`${d.label}: ${d.display}${isActive ? " (selected)" : ""}`}
@@ -144,7 +145,7 @@ export function BarChart({
                 className="chart-bar"
                 style={{
                   animationDelay: `${i * 60}ms`,
-                  fill: isActive ? "var(--lime-accent)" : isMax ? "var(--lime-accent)" : "#DCE8DA",
+                  fill: isActive ? "var(--lime-accent)" : "#DCE8DA",
                   opacity: isActive ? 1 : 0.85,
                 }}
               />
@@ -153,9 +154,9 @@ export function BarChart({
                 y={padT + plotH + 20}
                 textAnchor="middle"
                 fontSize="12"
-                fill={isMax || isActive ? "#14532D" : "#68766A"}
+                fill={isActive ? "#14532D" : "#68766A"}
                 style={{ fontFamily: "var(--font-geist-mono), monospace" }}
-                fontWeight={isMax || isActive ? 600 : 400}
+                fontWeight={isActive ? 600 : 400}
               >
                 {d.label}
               </text>
@@ -177,12 +178,10 @@ export function BarChart({
           {data[activeIndex].display}
         </div>
       ) : null}
-      <p className="mt-1 text-center text-xs text-muted-foreground" aria-live="polite">
-        {activeIndex !== null && data[activeIndex]
-          ? `${data[activeIndex].label}: ${data[activeIndex].display}`
-          : "Tap or click a bar to see its total."}
+      {/* Screen-reader-only live announcement (no visible caption line). */}
+      <p className="sr-only" aria-live="polite">
+        {activeIndex !== null && data[activeIndex] ? `${data[activeIndex].label}: ${data[activeIndex].display}` : ""}
       </p>
-      <span className="sr-only" aria-live="polite">{`chart-${uid}`}</span>
     </div>
   );
 }
