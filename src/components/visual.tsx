@@ -3,7 +3,12 @@
  * Charts are hand-drawn SVG from real query results (no chart library):
  * pale bars, the strongest period in lime with a dark value pill —
  * the device from the reference dashboards, kept honest with a scale.
+ * Bars are clickable/focusable: clicking one pins its value pill
+ * (click again to clear); hover/focus shows the same pill temporarily.
  */
+"use client";
+
+import { useId, useState } from "react";
 
 export type BarDatum = {
   label: string;
@@ -30,6 +35,16 @@ export function BarChart({
   kind?: "money" | "count";
   height?: number;
 }) {
+  const uid = useId().replace(/[^a-zA-Z0-9]/g, "");
+  const [selected, setSelected] = useState<number | null>(null);
+  const [hovered, setHovered] = useState<number | null>(null);
+  const [suppressHover, setSuppressHover] = useState(false);
+  const toggle = (i: number) => {
+    setSelected((s) => (s === i ? null : i));
+    // The pointer is resting on this bar: don't immediately re-highlight
+    // the just-cleared selection via hover. Clears on mouse-leave/move-out.
+    setSuppressHover(true);
+  };
   const width = 720;
   const padL = 52;
   const padR = 12;
@@ -49,6 +64,8 @@ export function BarChart({
   const slot = plotW / Math.max(data.length, 1);
   const barW = Math.min(44, slot * 0.55);
   const maxIndex = data.reduce((best, d, i) => (d.value > data[best].value ? i : best), 0);
+  const activeIndex =
+    selected ?? (suppressHover ? null : hovered) ?? (data[maxIndex] && data[maxIndex].value > 0 ? maxIndex : null);
 
   return (
     <div className="relative">
@@ -82,9 +99,41 @@ export function BarChart({
           const x = padL + slot * i + (slot - barW) / 2;
           const y = padT + plotH - barH;
           const isMax = i === maxIndex && d.value > 0;
+          const isActive = i === activeIndex;
           return (
-            <g key={`${d.label}-${i}`}>
+            <g
+              key={`${d.label}-${i}`}
+              className="cursor-pointer"
+              role="button"
+              tabIndex={0}
+              aria-label={`${d.label}: ${d.display}${isActive ? " (selected)" : ""}`}
+              aria-pressed={isActive}
+              onClick={() => toggle(i)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" || e.key === " ") {
+                  e.preventDefault();
+                  toggle(i);
+                }
+              }}
+              onMouseEnter={() => {
+                setSuppressHover(false);
+                setHovered(i);
+              }}
+              onMouseLeave={() => {
+                setSuppressHover(false);
+                setHovered((h) => (h === i ? null : h));
+              }}
+              onFocus={() => setHovered(i)}
+              onBlur={() => setHovered((h) => (h === i ? null : h))}
+            >
               <title>{`${d.label}: ${d.display}`}</title>
+              <rect
+                x={padL + slot * i}
+                y={padT}
+                width={slot}
+                height={plotH}
+                fill="transparent"
+              />
               <rect
                 x={x}
                 y={y}
@@ -95,7 +144,8 @@ export function BarChart({
                 className="chart-bar"
                 style={{
                   animationDelay: `${i * 60}ms`,
-                  fill: isMax ? "var(--lime-accent)" : "#DCE8DA",
+                  fill: isActive ? "var(--lime-accent)" : isMax ? "var(--lime-accent)" : "#DCE8DA",
+                  opacity: isActive ? 1 : 0.85,
                 }}
               />
               <text
@@ -103,9 +153,9 @@ export function BarChart({
                 y={padT + plotH + 20}
                 textAnchor="middle"
                 fontSize="12"
-                fill={isMax ? "#14532D" : "#68766A"}
+                fill={isMax || isActive ? "#14532D" : "#68766A"}
                 style={{ fontFamily: "var(--font-geist-mono), monospace" }}
-                fontWeight={isMax ? 600 : 400}
+                fontWeight={isMax || isActive ? 600 : 400}
               >
                 {d.label}
               </text>
@@ -113,20 +163,26 @@ export function BarChart({
           );
         })}
       </svg>
-      {data[maxIndex] && data[maxIndex].value > 0 ? (
+      {activeIndex !== null && data[activeIndex] && data[activeIndex].value > 0 ? (
         <div
           className="pointer-events-none absolute -translate-x-1/2 rounded-full bg-neutral-900 px-2.5 py-1 text-[11px] font-semibold whitespace-nowrap text-white"
           style={{
             left: `${Math.min(
-              Math.max(((padL + slot * maxIndex + slot / 2) / width) * 100, 12),
+              Math.max(((padL + slot * activeIndex + slot / 2) / width) * 100, 12),
               86,
             )}%`,
-            top: `${((padT + plotH - (data[maxIndex].value / niceMax) * plotH) / height) * 100 - 14}%`,
+            top: `${((padT + plotH - (data[activeIndex].value / niceMax) * plotH) / height) * 100 - 14}%`,
           }}
         >
-          {data[maxIndex].display}
+          {data[activeIndex].display}
         </div>
       ) : null}
+      <p className="mt-1 text-center text-xs text-muted-foreground" aria-live="polite">
+        {activeIndex !== null && data[activeIndex]
+          ? `${data[activeIndex].label}: ${data[activeIndex].display}`
+          : "Tap or click a bar to see its total."}
+      </p>
+      <span className="sr-only" aria-live="polite">{`chart-${uid}`}</span>
     </div>
   );
 }

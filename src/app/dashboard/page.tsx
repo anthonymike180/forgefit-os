@@ -43,10 +43,10 @@ function formatNgnWhole(minor: number): string {
   return formatNgn(minor).replace(/\.00$/, "");
 }
 
-function monthBuckets(today: string) {
+function monthBuckets(today: string, count: number) {
   const [y, m] = today.split("-").map(Number);
   const buckets: { key: string; label: string }[] = [];
-  for (let i = 5; i >= 0; i -= 1) {
+  for (let i = count - 1; i >= 0; i -= 1) {
     const d = new Date(Date.UTC(y, m - 1 - i, 1));
     const key = d.toISOString().slice(0, 7);
     const label = d.toLocaleString("en-NG", { month: "short", timeZone: "UTC" });
@@ -67,9 +67,11 @@ export default async function DashboardPage({
   if (!canAccessOverview(p)) redirect(staffHomePath(p));
   const sp = await searchParams;
   const metric = sp.metric === "checkins" ? "checkins" : "revenue";
+  const rangeRaw = Array.isArray(sp.range) ? sp.range[0] : sp.range;
+  const range = rangeRaw === "3" || rangeRaw === "12" ? Number(rangeRaw) : 6;
   const today = todayInTz(TZ);
   const org = p.organisationId;
-  const buckets = monthBuckets(today);
+  const buckets = monthBuckets(today, range);
 
   const [
     payments,
@@ -142,7 +144,7 @@ export default async function DashboardPage({
   );
   const newLeads = leadRows.filter((l) => l.status === "new").length;
 
-  // Chart series (last 6 calendar months, bucketed from real records)
+  // Chart series (last N calendar months by ?range=3|6|12, bucketed from real records)
   const chartData = buckets.map((b) => {
     if (metric === "checkins") {
       const value = checkins.filter(
@@ -313,38 +315,55 @@ export default async function DashboardPage({
 
           {/* Main chart */}
           <Card className="page-in py-0" style={{ animationDelay: "60ms" }}>
-            <CardHeader className="flex-row items-center justify-between gap-3 pt-5 pb-0">
+            <CardHeader className="flex-row flex-wrap items-start justify-between gap-3 pt-5 pb-0">
               <div>
                 <CardTitle className="text-base font-medium">
                   {metric === "checkins" ? "Check-ins" : "Verified revenue"}
                 </CardTitle>
                 <p className="text-xs text-muted-foreground">
                   {metric === "checkins"
-                    ? "Allowed check-ins · last 6 months"
-                    : "NGN · verified payments minus reversals · last 6 months"}
+                    ? `Allowed check-ins · last ${range} months`
+                    : `NGN · verified payments minus reversals · last ${range} months`}
                 </p>
               </div>
-              <div className="flex w-fit shrink-0 rounded-full bg-secondary p-1" role="tablist" aria-label="Chart metric">
-                <Link
-                  href="/dashboard?metric=revenue"
-                  aria-current={metric === "revenue" ? "true" : undefined}
-                  className={cn(
-                    "flex min-h-9 items-center rounded-full px-3 py-1 text-xs font-medium transition-colors focus-visible:ring-2 focus-visible:ring-ring/60 focus-visible:outline-none",
-                    metric === "revenue" ? "bg-white" : "text-muted-foreground",
-                  )}
-                >
-                  Revenue
-                </Link>
-                <Link
-                  href="/dashboard?metric=checkins"
-                  aria-current={metric === "checkins" ? "true" : undefined}
-                  className={cn(
-                    "flex min-h-9 items-center rounded-full px-3 py-1 text-xs font-medium transition-colors focus-visible:ring-2 focus-visible:ring-ring/60 focus-visible:outline-none",
-                    metric === "checkins" ? "bg-white" : "text-muted-foreground",
-                  )}
-                >
-                  Check-ins
-                </Link>
+              <div className="flex flex-wrap items-center gap-2">
+                <div className="flex w-fit shrink-0 rounded-full bg-secondary p-1" role="tablist" aria-label="Chart range">
+                  {[3, 6, 12].map((r) => (
+                    <Link
+                      key={r}
+                      href={`/dashboard?metric=${metric}&range=${r}`}
+                      aria-current={range === r ? "true" : undefined}
+                      className={cn(
+                        "flex min-h-9 items-center rounded-full px-3 py-1 text-xs font-medium transition-colors focus-visible:ring-2 focus-visible:ring-ring/60 focus-visible:outline-none",
+                        range === r ? "bg-white" : "text-muted-foreground",
+                      )}
+                    >
+                      {r}M
+                    </Link>
+                  ))}
+                </div>
+                <div className="flex w-fit shrink-0 rounded-full bg-secondary p-1" role="tablist" aria-label="Chart metric">
+                  <Link
+                    href={`/dashboard?metric=revenue&range=${range}`}
+                    aria-current={metric === "revenue" ? "true" : undefined}
+                    className={cn(
+                      "flex min-h-9 items-center rounded-full px-3 py-1 text-xs font-medium transition-colors focus-visible:ring-2 focus-visible:ring-ring/60 focus-visible:outline-none",
+                      metric === "revenue" ? "bg-white" : "text-muted-foreground",
+                    )}
+                  >
+                    Revenue
+                  </Link>
+                  <Link
+                    href={`/dashboard?metric=checkins&range=${range}`}
+                    aria-current={metric === "checkins" ? "true" : undefined}
+                    className={cn(
+                      "flex min-h-9 items-center rounded-full px-3 py-1 text-xs font-medium transition-colors focus-visible:ring-2 focus-visible:ring-ring/60 focus-visible:outline-none",
+                      metric === "checkins" ? "bg-white" : "text-muted-foreground",
+                    )}
+                  >
+                    Check-ins
+                  </Link>
+                </div>
               </div>
             </CardHeader>
             <CardContent className="px-3 pb-4">
